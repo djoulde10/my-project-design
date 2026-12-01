@@ -216,7 +216,7 @@ export default function Actions() {
       render: (a) => <span className="text-sm">{a.members?.full_name ?? <span className="text-muted-foreground">—</span>}</span>,
     },
     {
-      key: "status", label: "État d'avancement", width: "w-[150px]",
+      key: "status", label: "Avancement", width: "w-[150px]",
       accessor: (a) => statusConfig[(a._autoLate ? "en_retard" : a.status) as Status]?.label ?? "",
       render: (a) => {
         const s: Status = a._autoLate ? "en_retard" : a.status;
@@ -225,7 +225,7 @@ export default function Actions() {
       },
     },
     {
-      key: "due", label: "Délai mise en œuvre", width: "w-[140px]",
+      key: "due", label: "Délai", width: "w-[140px]",
       accessor: (a) => a.due_date ?? "",
       render: (a) => {
         const soon = a.due_date && a.due_date >= today && a.due_date <= inSevenDays;

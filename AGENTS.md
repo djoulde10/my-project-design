@@ -21,6 +21,7 @@
 - Sidebar hover and active states are built from `sidebar-foreground` opacity, not `sidebar-accent`, so they stay legible on any custom sidebar colour.
 - Every screen's heading is an `<h1 className="page-title">` followed directly by its one-line description `<p>`; the class in `src/index.css` owns size, weight and icon colour so headings never drift apart.
 - Card padding comes from the `--card-pad` variable, never responsive padding classes on the Card primitives, so a page's own padding class (such as `p-0` for a flush table) applies at every screen size.
+- Dialog height limit and scrolling live in the `DialogContent` primitive, so every form fits laptop and phone screens; pages only set a max width.
 
 # App state
 

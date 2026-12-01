@@ -13,6 +13,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, User, Mail, Phone, Calendar, Building, FileText, Download, Shield, Briefcase, Globe, MapPin, Linkedin } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
+const sessionStatusLabels: Record<string, string> = {
+  brouillon: "Brouillon", validee: "Validée", tenue: "Tenue", cloturee: "Clôturée", archivee: "Archivée",
+};
+
 const qualityLabels: Record<string, string> = {
   pca: "Président du Conseil d'Administration",
   president_comite_audit: "Président du Comité d'Audit",
@@ -85,13 +89,13 @@ export default function MemberProfile() {
             <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
               <User className="w-10 h-10 text-primary" />
             </div>
-            <div className="flex-1 space-y-3">
+            <div className="flex-1 min-w-0 space-y-3">
               <div>
                 <h1 className="page-title">{member.full_name}</h1>
                 {member.titre_poste && <p className="text-muted-foreground">{member.titre_poste}{member.organisation ? ` — ${member.organisation}` : ""}</p>}
                 <Badge className="mt-1">{qualityLabels[member.quality] ?? member.quality}</Badge>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-2 text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Building className="w-4 h-4" />
                   <span>{member.organs?.name}</span>
@@ -99,7 +103,7 @@ export default function MemberProfile() {
                 {member.email && (
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Mail className="w-4 h-4" />
-                    <a href={`mailto:${member.email}`} className="hover:underline">{member.email}</a>
+                    <a href={`mailto:${member.email}`} className="hover:underline break-all">{member.email}</a>
                   </div>
                 )}
                 {member.phone && (
@@ -247,7 +251,7 @@ export default function MemberProfile() {
                           {s.is_present ? "Présent" : "Absent"}
                         </Badge>
                       </TableCell>
-                      <TableCell><Badge variant="outline">{s.status}</Badge></TableCell>
+                      <TableCell><Badge variant="neutral">{sessionStatusLabels[s.status] ?? s.status}</Badge></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

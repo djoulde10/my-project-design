@@ -28,3 +28,7 @@
 - [x] Couleurs de statut harmonisées sur toutes les pages et tableaux.
 - [x] Contrôle de toutes les autres pages (ordinateur et téléphone) : titres, encadrés, tableaux et pastilles alignés, espace Super Admin compris.
 - [x] Rechargement d'une page Super Admin : ne renvoie plus au tableau de bord.
+- [x] Fenêtres de saisie : tiennent dans l'écran et défilent, sur ordinateur portable et téléphone.
+- [x] Fiche d'un membre, page introuvable et tableau « Suivi des résolutions » (plus de défilement latéral sur ordinateur).
+- [ ] Mode sombre — aucun bouton ne permet de l'activer aujourd'hui ; à ajouter si le propriétaire le souhaite.
+- [ ] Écrans Ordre du jour, Validations, Conflits d'intérêts et Permissions — présents dans le code mais reliés à aucun menu ; attend la décision du propriétaire (les relier ou les retirer).

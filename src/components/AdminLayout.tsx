@@ -76,9 +76,9 @@ function AdminSidebarContent({ user, signOut, location, onNavigate }: {
           <Shield className="w-5 h-5 text-destructive-foreground" />
         </div>
         <div>
-          <h1 className="font-bold text-base text-sidebar-accent-foreground font-['Space_Grotesk'] tracking-tight">
+          <p className="font-bold text-base text-sidebar-accent-foreground font-['Space_Grotesk'] tracking-tight">
             Super Admin
-          </h1>
+          </p>
           <p className="text-[11px] text-sidebar-foreground/50 leading-none mt-0.5">
             Portail d'administration
           </p>
