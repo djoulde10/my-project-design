@@ -1,5 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { validateChatMessages } from "../_shared/securityInputs.ts";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,8 +26,14 @@ serve(async (req) => {
     if (userErr || !user) throw new Error("Unauthorized");
 
     const { messages, context_type, current_page } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+    let safeMessages;
+    try {
+      safeMessages = validateChatMessages(messages);
+    } catch {
+      return new Response(JSON.stringify({ error: "Conversation invalide" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // SECURITY: derive role & permissions server-side from the verified JWT.
     // Never trust client-supplied role/permissions — a regular user could otherwise
@@ -237,44 +246,17 @@ OBJECTIF FINAL
 Tu agis comme un assistant professionnel, un guide intelligent et un expert du SaaS.
 Ton objectif est de rendre l'utilisateur autonome et efficace dans son utilisation de la plateforme.`;
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...messages,
-        ],
-        stream: true,
-      }),
+    const stream = await streamChatCompletion({
+      model: "google/gemini-3-flash-preview",
+      messages: [{ role: "system", content: systemPrompt }, ...safeMessages],
     });
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Trop de requêtes. Veuillez réessayer dans quelques instants." }), {
-          status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Crédits IA insuffisants." }), {
-          status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      return new Response(JSON.stringify({ error: "Erreur du service IA" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-    });
+    return stream.toResponse({ headers: { ...corsHeaders, "Content-Type": "text/event-stream" } });
   } catch (e) {
+    if (e instanceof GatewayError) {
+      const status = e.httpStatus === 429 ? 429 : e.httpStatus === 402 ? 402 : 500;
+      const error = status === 429 ? "Trop de requêtes. Veuillez réessayer dans quelques instants." : status === 402 ? "Crédits IA insuffisants." : "Erreur du service IA";
+      return new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     console.error("ai-assistant error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },

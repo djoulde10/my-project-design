@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isTenantFilePath } from "../_shared/securityInputs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,13 +49,14 @@ serve(async (req) => {
       .eq("id", templateId)
       .single();
 
-    if (!template || (profile?.company_id && template.company_id !== profile.company_id)) {
+    if (!profile?.company_id || !template || template.company_id !== profile.company_id ||
+        !isTenantFilePath(template.file_path, profile.company_id)) {
       return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // Download the file from storage using DB path, not user input
     const safeFilePath = template.file_path;
-    const { data: fileData, error: downloadError } = await supabase.storage
+    const { data: fileData, error: downloadError } = await userSupabase.storage
       .from("pv-templates")
       .download(safeFilePath);
 

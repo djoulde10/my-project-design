@@ -1,4 +1,5 @@
 import jsPDF from "jspdf";
+import { encodeCSVCell } from "./csvSecurity";
 
 // ---- PDF Export ----
 export function exportTableToPDF(
@@ -59,8 +60,8 @@ export function exportTableToCSV(
 ) {
   const BOM = "\uFEFF"; // UTF-8 BOM for Excel compatibility
   const csvContent = BOM + [
-    headers.join(";"),
-    ...rows.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(";"))
+    headers.map(encodeCSVCell).join(";"),
+    ...rows.map((row) => row.map(encodeCSVCell).join(";"))
   ].join("\n");
   
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });

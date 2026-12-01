@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
       // For now, we use the Supabase auth admin to send a custom email
       // This requires an email provider. We'll log the intent and mark as processed.
       
-      console.log(`📧 Email notification for ${email}: ${notif.title}`);
+      console.log("Notification processed");
       sentIds.push(notif.id);
       sentCount++;
     }
