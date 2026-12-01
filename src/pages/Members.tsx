@@ -106,7 +106,7 @@ export default function Members() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Membres</h1>
+          <h1 className="page-title">Membres</h1>
           <p className="text-sm text-muted-foreground">Gestion des membres des organes</p>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setEditingId(null); setForm(emptyForm); } }}>
@@ -268,7 +268,7 @@ function MembersTable({
         label: "Statut",
         accessor: (m) => (m.is_active ? "Actif" : "Inactif"),
         render: (m) => (
-          <Badge variant={m.is_active ? "default" : "secondary"}>{m.is_active ? "Actif" : "Inactif"}</Badge>
+          <Badge variant={m.is_active ? "success" : "neutral"}>{m.is_active ? "Actif" : "Inactif"}</Badge>
         ),
       },
       { key: "email", label: "Email", accessor: (m) => m.email ?? "", hiddenByDefault: true },

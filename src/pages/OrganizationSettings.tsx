@@ -376,7 +376,7 @@ export default function OrganizationSettings() {
     <div className="p-6 lg:p-10 space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold font-['Space_Grotesk'] text-foreground">
+          <h1 className="page-title">
             Personnalisation & Branding
           </h1>
           <p className="text-muted-foreground mt-1">

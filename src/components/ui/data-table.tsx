@@ -419,7 +419,7 @@ export function DataTable<T>({
             : `Affichage ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, sortedData.length)} sur ${sortedData.length}`}
         </div>
         <div className="flex items-center gap-2">
-          <span>Lignes :</span>
+          <span className="hidden sm:inline">Lignes :</span>
           <Select value={String(pageSize)} onValueChange={(v) => setPageSize(parseInt(v))}>
             <SelectTrigger className="h-8 w-[80px]">
               <SelectValue />
@@ -439,7 +439,7 @@ export function DataTable<T>({
             <Button variant="ghost" size="icon" className="h-8 w-8" disabled={safePage === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
               <ChevronLeft className="w-3.5 h-3.5" />
             </Button>
-            <span className="px-2">
+            <span className="px-2 whitespace-nowrap">
               Page {safePage} / {totalPages}
             </span>
             <Button variant="ghost" size="icon" className="h-8 w-8" disabled={safePage === totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))}>

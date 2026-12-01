@@ -188,7 +188,7 @@ export default function Actions() {
     {
       key: "date", label: "Date", width: "w-[110px]",
       accessor: (a) => enrich(a).date,
-      render: (a) => <span className="text-sm">{formatDate(enrich(a).date)}</span>,
+      render: (a) => <span className="text-sm whitespace-nowrap">{formatDate(enrich(a).date)}</span>,
     },
     {
       key: "type", label: "O/E", width: "w-[130px]",
@@ -231,7 +231,7 @@ export default function Actions() {
         const soon = a.due_date && a.due_date >= today && a.due_date <= inSevenDays;
         return (
           <div>
-            <span className={cn(a._autoLate && "text-destructive font-medium", soon && !a._autoLate && "text-warning font-medium")}>
+            <span className={cn("whitespace-nowrap", a._autoLate && "text-destructive font-medium", soon && !a._autoLate && "text-warning font-medium")}>
               {formatDate(a.due_date)}
             </span>
             {a._autoLate && <p className="text-[10px] text-destructive">En retard</p>}
@@ -342,7 +342,7 @@ export default function Actions() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Suivi des résolutions du Conseil</h1>
+          <h1 className="page-title">Suivi des résolutions du Conseil</h1>
           <p className="text-sm text-muted-foreground">Tableau de suivi de la mise en œuvre des résolutions adoptées</p>
         </div>
         <div className="flex gap-2">

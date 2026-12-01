@@ -12,7 +12,6 @@ import {
   ScrollText,
   LogOut,
   Shield,
-  ChevronRight,
   Menu,
   Package,
   ToggleRight,
@@ -25,6 +24,7 @@ import {
   History,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import PageSkeleton from "@/components/PageSkeleton";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -91,7 +91,7 @@ function AdminSidebarContent({ user, signOut, location, onNavigate }: {
         <nav className="space-y-5">
           {adminNav.map((section) => (
             <div key={section.label}>
-              <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
+              <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/45">
                 {section.label}
               </p>
               <div className="space-y-0.5">
@@ -103,15 +103,14 @@ function AdminSidebarContent({ user, signOut, location, onNavigate }: {
                       to={item.path}
                       onClick={onNavigate}
                       className={cn(
-                        "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-150",
+                        "relative flex items-center gap-3 px-3 py-2 rounded-md text-[13px] transition-colors duration-150",
                         isActive
-                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm"
-                          : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
+                          ? "bg-sidebar-foreground/10 text-sidebar-accent-foreground font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-destructive"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground"
                       )}
                     >
                       <item.icon className={cn("w-[18px] h-[18px] flex-shrink-0", isActive ? "text-destructive" : "")} />
                       <span className="flex-1">{item.label}</span>
-                      {isActive && <ChevronRight className="w-3 h-3 opacity-50" />}
                     </Link>
                   );
                 })}
@@ -124,7 +123,7 @@ function AdminSidebarContent({ user, signOut, location, onNavigate }: {
       <div className="p-3">
         <Link
           to="/"
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground transition-colors mb-1"
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] text-sidebar-foreground/65 hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground transition-colors mb-1"
         >
           <Building2 className="w-[18px] h-[18px]" />
           <span>Retour à l'app</span>
@@ -157,7 +156,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   if (authLoading || adminLoading) {
-    return <div className="flex items-center justify-center h-screen text-muted-foreground">Chargement...</div>;
+    return <PageSkeleton />;
   }
 
   if (!user || !isSuperAdmin) {

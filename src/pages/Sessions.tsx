@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { useState, lazy, Suspense, Fragment } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import DOMPurify from "dompurify";
 import { useAuth } from "@/lib/auth";
@@ -497,7 +497,7 @@ export default function Sessions() {
                   const showSeparator = hasBoth && !separatorInserted && isPast;
                   if (showSeparator) separatorInserted = true;
                   return (
-                    <>
+                    <Fragment key={s.id}>
                       {showSeparator && (
                         <TableRow key="separator">
                           <TableCell colSpan={7} className="py-1 px-0">
@@ -617,7 +617,7 @@ export default function Sessions() {
                       </TableCell>
                     </TableRow>
                   )}
-                    </>
+                    </Fragment>
                   );
                 });
               })()
@@ -632,7 +632,7 @@ export default function Sessions() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Sessions du Conseil d'Administration</h1>
+          <h1 className="page-title">Sessions du Conseil d'Administration</h1>
           <p className="text-sm text-muted-foreground">Gérez les sessions du Conseil d'Administration</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

@@ -5,7 +5,7 @@ export default function AdminSettings() {
   return (
     <div className="p-4 lg:p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Configuration</h1>
+        <h1 className="page-title">Configuration</h1>
         <p className="text-muted-foreground text-sm mt-1">Paramètres globaux de la plateforme</p>
       </div>
 

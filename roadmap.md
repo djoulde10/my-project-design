@@ -26,3 +26,5 @@
 - [x] Menu latéral et barre du haut affinés (page active, titre de la page).
 - [x] Tableau de bord hiérarchisé : en-tête de marque, bandeau d'indicateurs, statuts lisibles.
 - [x] Couleurs de statut harmonisées sur toutes les pages et tableaux.
+- [x] Contrôle de toutes les autres pages (ordinateur et téléphone) : titres, encadrés, tableaux et pastilles alignés, espace Super Admin compris.
+- [x] Rechargement d'une page Super Admin : ne renvoie plus au tableau de bord.

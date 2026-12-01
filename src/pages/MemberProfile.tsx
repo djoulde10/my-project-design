@@ -87,7 +87,7 @@ export default function MemberProfile() {
             </div>
             <div className="flex-1 space-y-3">
               <div>
-                <h1 className="text-2xl font-bold">{member.full_name}</h1>
+                <h1 className="page-title">{member.full_name}</h1>
                 {member.titre_poste && <p className="text-muted-foreground">{member.titre_poste}{member.organisation ? ` — ${member.organisation}` : ""}</p>}
                 <Badge className="mt-1">{qualityLabels[member.quality] ?? member.quality}</Badge>
               </div>
@@ -110,7 +110,7 @@ export default function MemberProfile() {
                 )}
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Shield className="w-4 h-4" />
-                  <Badge variant={member.is_active ? "default" : "secondary"}>
+                  <Badge variant={member.is_active ? "success" : "neutral"}>
                     {member.is_active ? "Actif" : "Inactif"}
                   </Badge>
                 </div>
@@ -243,7 +243,7 @@ export default function MemberProfile() {
                       </TableCell>
                       <TableCell className="text-sm">{s.organs?.name}</TableCell>
                       <TableCell>
-                        <Badge variant={s.is_present ? "default" : "secondary"}>
+                        <Badge variant={s.is_present ? "success" : "neutral"}>
                           {s.is_present ? "Présent" : "Absent"}
                         </Badge>
                       </TableCell>

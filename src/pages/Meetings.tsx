@@ -544,7 +544,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             <Button variant="ghost" onClick={() => { setPendingPV(null); setPendingPVContent(""); }} className="mb-2">
               ← Annuler
             </Button>
-            <h1 className="text-2xl font-bold">Révision du procès-verbal généré</h1>
+            <h1 className="page-title">Révision du procès-verbal généré</h1>
             <p className="text-muted-foreground">
               Relisez et modifiez le contenu avant de l'enregistrer comme PV officiel.
             </p>
@@ -614,7 +614,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             <Button variant="ghost" onClick={() => { setViewMinute(null); setTtsAudioUrl(null); setIsEditing(false); }} className="mb-2">
               ← Retour
             </Button>
-            <h1 className="text-2xl font-bold">{viewMinute.sessions?.title || "Procès-verbal"}</h1>
+            <h1 className="page-title">{viewMinute.sessions?.title || "Procès-verbal"}</h1>
             <div className="flex items-center gap-2 mt-1">
               <Badge className={pvStatusColors[viewMinute.pv_status] ?? "bg-muted text-muted-foreground"}>
                 {pvStatusLabels[viewMinute.pv_status] ?? viewMinute.pv_status}
@@ -764,7 +764,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
   return (
     <div className="p-6 lg:p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Réunions & Procès-verbaux</h1>
+        <h1 className="page-title">Réunions & Procès-verbaux</h1>
         <p className="text-muted-foreground">Enregistrement, transcription et gestion des procès-verbaux</p>
       </div>
 
@@ -901,7 +901,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
 
         {/* ===== UNIFIED PV TAB ===== */}
         <TabsContent value="pv" className="space-y-4">
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             {isSecretariat && (<>
 
             {/* Import audio dialog */}
@@ -1127,7 +1127,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
 
             return (
               <Tabs defaultValue="pv_ca" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid h-auto w-full grid-cols-2 [&>button]:whitespace-normal [&>button]:text-xs sm:[&>button]:text-sm">
                   <TabsTrigger value="pv_ca">Conseil d'Administration ({caMinutes.length})</TabsTrigger>
                   <TabsTrigger value="pv_audit">Comité d'Audit ({auditMinutes.length})</TabsTrigger>
                 </TabsList>
@@ -1193,7 +1193,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                         <h3 className="font-medium">{t.name}</h3>
                         <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString("fr-FR")}</p>
                       </div>
-                      <Badge variant={t.extracted_content ? "default" : "secondary"}>
+                      <Badge variant={t.extracted_content ? "success" : "neutral"}>
                         {t.extracted_content ? "Analysé" : "En attente"}
                       </Badge>
                     </div>

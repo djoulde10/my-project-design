@@ -254,8 +254,8 @@ export default function Dashboard() {
       {/* En-tête : repère de marque de la page */}
       <section className="surface-brand relative overflow-hidden rounded-2xl p-6 lg:p-10 shadow-elevated">
         <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-          <div className="flex items-center gap-5 min-w-0">
-            <div className="w-16 h-16 rounded-xl bg-card flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-primary-foreground/20">
+          <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-card flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-primary-foreground/20">
               {branding.logo_url ? (
                 <img src={branding.logo_url} alt={branding.nom} className="w-full h-full object-contain" />
               ) : (
@@ -266,7 +266,7 @@ export default function Dashboard() {
               <p className="text-[11px] uppercase tracking-[0.18em] text-primary-foreground/65 font-semibold">
                 {branding.nom} · Centre de gouvernance
               </p>
-              <h1 className="font-display text-3xl lg:text-[2.75rem] lg:leading-[1.1] font-medium tracking-tight mt-2 truncate">
+              <h1 className="font-display text-[1.75rem] leading-tight sm:text-3xl lg:text-[2.75rem] lg:leading-[1.1] font-medium tracking-tight mt-2 break-words lg:truncate">
                 {greeting}{data.fullName ? `, ${data.fullName}` : ""}
               </h1>
               <p className="text-primary-foreground/75 mt-2 text-sm lg:text-base max-w-xl">
@@ -274,7 +274,7 @@ export default function Dashboard() {
               </p>
             </div>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="flex flex-wrap gap-2 shrink-0">
             <Button
               variant="outline"
               size="sm"

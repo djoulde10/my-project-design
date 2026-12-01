@@ -73,6 +73,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [prefs, setPrefs] = useState<UserColorPreferences>(EMPTY_PREFS);
   const [quality, setQuality] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  // Whose data the state above describes; undefined until the first load ends.
+  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -86,6 +88,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         setBranding(DEFAULT_BRANDING);
         setPrefs(EMPTY_PREFS);
         setQuality(null);
+        setLoadedFor(null);
         setLoading(false);
         return;
       }
@@ -144,6 +147,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         couleur_sidebar: p.couleur_sidebar ?? null,
         couleur_carte: p.couleur_carte ?? null,
       } : EMPTY_PREFS);
+      setLoadedFor(user.id);
       setLoading(false);
     }
 
@@ -152,7 +156,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [user, version]);
 
   const value = useMemo<AppDataContextValue>(() => ({
-    loading,
+    // Also true on the render between sign-in being known and its data load
+    // starting, so no route decides access from the previous (empty) state.
+    loading: loading || loadedFor !== (user?.id ?? null),
     permissions,
     roleName,
     companyId,
@@ -170,7 +176,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       if (!error) setPrefs(colors);
       return !error;
     },
-  }), [loading, permissions, roleName, companyId, isSuperAdmin, branding, prefs, quality, user]);
+  }), [loading, loadedFor, permissions, roleName, companyId, isSuperAdmin, branding, prefs, quality, user]);
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 }

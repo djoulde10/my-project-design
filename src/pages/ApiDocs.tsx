@@ -264,7 +264,7 @@ function EndpointCard({ ep }: { ep: Endpoint }) {
                   <div key={p.name} className="flex items-center gap-2 text-sm">
                     <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">{p.name}</code>
                     <Badge variant="outline" className="text-xs">{p.type}</Badge>
-                    {p.required && <Badge variant="destructive" className="text-xs">requis</Badge>}
+                    {p.required && <Badge variant="danger" className="text-xs">requis</Badge>}
                     <span className="text-muted-foreground">{p.desc}</span>
                   </div>
                 ))}
@@ -279,7 +279,7 @@ function EndpointCard({ ep }: { ep: Endpoint }) {
                   <div key={p.name} className="flex items-center gap-2 text-sm">
                     <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">{p.name}</code>
                     <Badge variant="outline" className="text-xs">{p.type}</Badge>
-                    {p.required && <Badge variant="destructive" className="text-xs">requis</Badge>}
+                    {p.required && <Badge variant="danger" className="text-xs">requis</Badge>}
                     <span className="text-muted-foreground">{p.desc}</span>
                   </div>
                 ))}
@@ -318,7 +318,7 @@ export default function ApiDocs() {
           <Button variant="ghost" size="icon"><ArrowLeft className="w-4 h-4" /></Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="page-title flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-primary" />
             Documentation API v1
           </h1>
@@ -405,13 +405,13 @@ export default function ApiDocs() {
             <div>
               <h3 className="text-sm font-semibold mb-1">Codes HTTP</h3>
               <div className="grid grid-cols-2 gap-1.5 text-sm">
-                <div className="flex items-center gap-2"><Badge className="bg-success/15 text-success border-success/30">200</Badge><span>Succès</span></div>
-                <div className="flex items-center gap-2"><Badge className="bg-info/15 text-info border-info/30">201</Badge><span>Créé</span></div>
-                <div className="flex items-center gap-2"><Badge variant="destructive">401</Badge><span>Non autorisé</span></div>
-                <div className="flex items-center gap-2"><Badge variant="destructive">403</Badge><span>Interdit</span></div>
-                <div className="flex items-center gap-2"><Badge variant="destructive">404</Badge><span>Introuvable</span></div>
-                <div className="flex items-center gap-2"><Badge variant="destructive">429</Badge><span>Rate limit</span></div>
-                <div className="flex items-center gap-2"><Badge variant="destructive">500</Badge><span>Erreur serveur</span></div>
+                <div className="flex items-center gap-2"><Badge variant="success">200</Badge><span>Succès</span></div>
+                <div className="flex items-center gap-2"><Badge variant="info">201</Badge><span>Créé</span></div>
+                <div className="flex items-center gap-2"><Badge variant="danger">401</Badge><span>Non autorisé</span></div>
+                <div className="flex items-center gap-2"><Badge variant="danger">403</Badge><span>Interdit</span></div>
+                <div className="flex items-center gap-2"><Badge variant="danger">404</Badge><span>Introuvable</span></div>
+                <div className="flex items-center gap-2"><Badge variant="danger">429</Badge><span>Rate limit</span></div>
+                <div className="flex items-center gap-2"><Badge variant="danger">500</Badge><span>Erreur serveur</span></div>
               </div>
             </div>
           </div>
@@ -419,15 +419,15 @@ export default function ApiDocs() {
             <h3 className="text-sm font-semibold mb-1">Scopes des clés API</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm">
               <div className="p-2 bg-muted rounded-lg">
-                <Badge variant="secondary" className="mb-1">read</Badge>
+                <Badge variant="neutral" className="mb-1">read</Badge>
                 <p className="text-xs text-muted-foreground">Lecture seule sur toutes les ressources.</p>
               </div>
               <div className="p-2 bg-muted rounded-lg">
-                <Badge variant="default" className="mb-1">write</Badge>
+                <Badge variant="info" className="mb-1">write</Badge>
                 <p className="text-xs text-muted-foreground">Lecture + création/modification.</p>
               </div>
               <div className="p-2 bg-muted rounded-lg">
-                <Badge variant="destructive" className="mb-1">admin</Badge>
+                <Badge variant="danger" className="mb-1">admin</Badge>
                 <p className="text-xs text-muted-foreground">Accès complet incluant suppression.</p>
               </div>
             </div>

@@ -209,7 +209,7 @@ export default function AgendaItems() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Générateur d'ordre du jour</h1>
+          <h1 className="page-title">Générateur d'ordre du jour</h1>
           <p className="text-muted-foreground">Créez et organisez les points d'ordre du jour par session</p>
         </div>
         <Button onClick={openCreate}><Plus className="w-4 h-4 mr-2" />Nouveau point</Button>
@@ -353,7 +353,7 @@ export default function AgendaItems() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={item.nature === "decision" ? "default" : "secondary"}>
+                          <Badge variant={item.nature === "decision" ? "info" : "neutral"}>
                             {item.nature === "decision" ? "Décision" : "Information"}
                           </Badge>
                         </TableCell>

@@ -179,7 +179,7 @@ export default function Documents() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold">Centre de documentation</h1>
+          <h1 className="page-title">Centre de documentation</h1>
           <p className="text-sm text-muted-foreground">Stockez, organisez et consultez tous les documents</p>
         </div>
         <div className="flex flex-wrap gap-2">

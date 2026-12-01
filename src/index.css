@@ -479,6 +479,31 @@
 }
 
 @layer components {
+  /* Card padding lives in one variable so a page can override it with a
+     plain padding class (p-0 for flush tables) at every screen size. */
+  :root {
+    --card-pad: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --card-pad: 1.5rem;
+    }
+  }
+
+  /* One page heading for every screen: title, optional icon, one-line
+     description underneath. */
+  .page-title {
+    @apply text-xl font-semibold tracking-tight text-foreground sm:text-2xl;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .page-title > svg {
+    @apply h-5 w-5 shrink-0 text-primary;
+  }
+  .page-title + p {
+    @apply mt-1 text-sm text-muted-foreground;
+  }
+
   /* Brand panel: deep navy washed with the organisation colour, a warm
      glow in the corner and a faint ruled grid. Used for the sign-in panel
      and the dashboard header so both share one identity. */

@@ -31,11 +31,11 @@ export default function AdminBilling() {
 
   const statusColor = (s: string) => {
     switch (s) {
-      case "paid": return "default";
-      case "pending": return "secondary";
-      case "overdue": return "destructive";
-      case "cancelled": return "outline";
-      default: return "secondary";
+      case "paid": return "success";
+      case "pending": return "warning";
+      case "overdue": return "danger";
+      case "cancelled": return "neutral";
+      default: return "neutral";
     }
   };
 
@@ -57,7 +57,7 @@ export default function AdminBilling() {
   return (
     <div className="p-4 lg:p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Facturation</h1>
+        <h1 className="page-title">Facturation</h1>
         <p className="text-muted-foreground text-sm mt-1">Gestion des factures et paiements</p>
       </div>
 
@@ -121,7 +121,7 @@ export default function AdminBilling() {
                   <TableCell className="font-mono text-sm">{inv.invoice_number}</TableCell>
                   <TableCell>{(inv as any).companies?.nom ?? "—"}</TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{(inv as any).subscription_plans?.name ?? "—"}</Badge>
+                    <Badge variant="neutral">{(inv as any).subscription_plans?.name ?? "—"}</Badge>
                   </TableCell>
                   <TableCell className="font-medium">{Number(inv.amount).toFixed(2)}€</TableCell>
                   <TableCell>

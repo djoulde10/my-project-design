@@ -114,7 +114,7 @@ export default function ApiKeys() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="page-title flex items-center gap-2">
             <Key className="w-6 h-6 text-primary" />
             Clés API
           </h1>
@@ -204,14 +204,14 @@ export default function ApiKeys() {
                     <TableCell>
                       <div className="flex gap-1">
                         {(k.scopes || []).map((s: string) => (
-                          <Badge key={s} variant={s === "admin" ? "destructive" : s === "write" ? "default" : "secondary"} className="text-xs">
+                          <Badge key={s} variant={s === "admin" ? "danger" : s === "write" ? "info" : "neutral"} className="text-xs">
                             {s}
                           </Badge>
                         ))}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={k.is_active ? "default" : "destructive"}>
+                      <Badge variant={k.is_active ? "success" : "danger"}>
                         {k.is_active ? "Active" : "Révoquée"}
                       </Badge>
                     </TableCell>

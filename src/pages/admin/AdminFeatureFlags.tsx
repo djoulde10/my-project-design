@@ -76,7 +76,7 @@ export default function AdminFeatureFlags() {
   return (
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div>
-        <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Feature Flags</h1>
+        <h1 className="page-title">Feature Flags</h1>
         <p className="text-muted-foreground text-sm mt-1">Activer/désactiver des fonctionnalités par organisation</p>
       </div>
 
@@ -90,7 +90,7 @@ export default function AdminFeatureFlags() {
               <SelectItem key={o.id} value={o.id}>
                 <div className="flex items-center gap-2">
                   <Building2 className="w-3 h-3" /> {o.nom}
-                  <Badge variant={o.statut === "actif" ? "default" : "destructive"} className="text-[10px] ml-1">{o.statut}</Badge>
+                  <Badge variant={o.statut === "actif" ? "success" : "danger"} className="text-[10px] ml-1">{o.statut}</Badge>
                 </div>
               </SelectItem>
             ))}

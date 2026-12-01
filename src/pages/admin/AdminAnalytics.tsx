@@ -96,7 +96,7 @@ export default function AdminAnalytics() {
   return (
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div>
-        <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Analytics</h1>
+        <h1 className="page-title">Analytics</h1>
         <p className="text-muted-foreground text-sm mt-1">Métriques de performance du SaaS</p>
       </div>
 

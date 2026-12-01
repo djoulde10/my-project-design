@@ -32,7 +32,7 @@ export default function AdminSecurity() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Sécurité</h1>
+          <h1 className="page-title">Sécurité</h1>
           <p className="text-muted-foreground text-sm mt-1">Journal des connexions et surveillance</p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchLogs}><RefreshCw className="w-4 h-4 mr-2" /> Actualiser</Button>
@@ -98,7 +98,7 @@ export default function AdminSecurity() {
                 <TableRow key={log.id}>
                   <TableCell className="text-sm">{log.email ?? "—"}</TableCell>
                   <TableCell>
-                    <Badge variant={log.success ? "default" : "destructive"}>
+                    <Badge variant={log.success ? "success" : "danger"}>
                       {log.success ? "Réussie" : "Échouée"}
                     </Badge>
                   </TableCell>

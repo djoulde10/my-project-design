@@ -54,11 +54,11 @@ export default function AdminSupport() {
 
   const statusColor = (s: string) => {
     switch (s) {
-      case "open": return "destructive";
-      case "in_progress": return "secondary";
-      case "resolved": return "default";
-      case "closed": return "outline";
-      default: return "secondary";
+      case "open": return "danger";
+      case "in_progress": return "warning";
+      case "resolved": return "success";
+      case "closed": return "neutral";
+      default: return "neutral";
     }
   };
 
@@ -74,9 +74,9 @@ export default function AdminSupport() {
 
   const priorityColor = (p: string) => {
     switch (p) {
-      case "urgent": return "destructive";
-      case "high": return "secondary";
-      default: return "outline";
+      case "urgent": return "danger";
+      case "high": return "warning";
+      default: return "neutral";
     }
   };
 
@@ -84,7 +84,7 @@ export default function AdminSupport() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Support</h1>
+          <h1 className="page-title">Support</h1>
           <p className="text-muted-foreground text-sm mt-1">Gestion des demandes de support</p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchTickets}><RefreshCw className="w-4 h-4 mr-2" /> Actualiser</Button>

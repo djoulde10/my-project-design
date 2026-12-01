@@ -33,7 +33,7 @@ export default function Archives() {
   return (
     <div className="p-6 lg:p-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2"><Archive className="w-6 h-6" />Archives</h1>
+        <h1 className="page-title flex items-center gap-2"><Archive className="w-6 h-6" />Archives</h1>
         <p className="text-muted-foreground">Sessions clôturées et archivées</p>
       </div>
 
@@ -81,7 +81,7 @@ export default function Archives() {
                     <TableCell className="text-sm">{new Date(s.session_date).toLocaleDateString("fr-FR")}</TableCell>
                     <TableCell><Badge variant="outline" className="capitalize">{s.session_type}</Badge></TableCell>
                     <TableCell>
-                      <Badge variant={s.status === "archivee" ? "secondary" : "default"}>
+                      <Badge variant={s.status === "archivee" ? "neutral" : "success"}>
                         {s.status === "archivee" ? "Archivée" : "Clôturée"}
                       </Badge>
                     </TableCell>

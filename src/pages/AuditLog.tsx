@@ -26,7 +26,7 @@ const categoryMeta: Record<Category, { label: string; icon: any; color: string; 
   actions:      { label: "Actions",       icon: CheckCircle2,    color: "text-info",      bg: "bg-info/10",     ring: "ring-info/20" },
   members:      { label: "Membres",       icon: Users,           color: "text-primary",bg: "bg-primary/10",  ring: "ring-primary/20" },
   permissions:  { label: "Permissions",   icon: Shield,          color: "text-destructive",    bg: "bg-destructive/10",    ring: "ring-destructive/20" },
-  ai:           { label: "Intelligence",  icon: Sparkles,        color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10", ring: "ring-fuchsia-500/20" },
+  ai:           { label: "Intelligence",  icon: Sparkles,        color: "text-warning", bg: "bg-accent/15", ring: "ring-accent/30" },
   convocations: { label: "Convocations",  icon: Mail,            color: "text-info",    bg: "bg-info/10",    ring: "ring-info/20" },
   other:        { label: "Autre",         icon: History,         color: "text-muted-foreground",                bg: "bg-muted",          ring: "ring-border" },
 };
@@ -268,7 +268,7 @@ export default function AuditLog() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">Traçabilité</p>
-          <h1 className="text-2xl lg:text-3xl font-semibold tracking-tight flex items-center gap-2">
+          <h1 className="page-title flex items-center gap-2">
             <History className="w-7 h-7 text-primary" /> Journal d'activité
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -368,7 +368,7 @@ export default function AuditLog() {
                       <div className="flex-1 min-w-0 pt-1">
                         <p className="text-sm text-foreground leading-snug">
                           {count > 1 && (
-                            <Badge variant="secondary" className="mr-2 text-[10px] px-1.5 py-0">×{count}</Badge>
+                            <span className="mr-2 inline-flex items-center rounded-full border border-border bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground align-middle">×{count}</span>
                           )}
                           {sentence}
                         </p>

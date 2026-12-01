@@ -203,7 +203,7 @@ export default function HelpCenter() {
   return (
     <div className="p-4 lg:p-8 space-y-6 max-w-5xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Centre d'aide</h1>
+        <h1 className="page-title">Centre d'aide</h1>
         <p className="text-muted-foreground mt-1">Guides, tutoriels et assistance pour utiliser la plateforme efficacement.</p>
       </div>
 

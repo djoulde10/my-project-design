@@ -124,7 +124,7 @@ export default function AdminOrganizations() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Organisations</h1>
+          <h1 className="page-title">Organisations</h1>
           <p className="text-muted-foreground text-sm mt-1">{orgs.length} organisation(s)</p>
         </div>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -190,8 +190,8 @@ export default function AdminOrganizations() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell><Badge variant="secondary">{(org as any).subscription_plans?.name ?? "—"}</Badge></TableCell>
-                  <TableCell><Badge variant={org.statut === "actif" ? "default" : "destructive"}>{org.statut}</Badge></TableCell>
+                  <TableCell><Badge variant="neutral">{(org as any).subscription_plans?.name ?? "—"}</Badge></TableCell>
+                  <TableCell><Badge variant={org.statut === "actif" ? "success" : "danger"}>{org.statut}</Badge></TableCell>
                   <TableCell>
                     {org.special_status && <Badge variant="outline">{org.special_status}</Badge>}
                   </TableCell>
@@ -240,8 +240,8 @@ export default function AdminOrganizations() {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div><span className="text-muted-foreground">Secteur:</span> <span className="ml-2">{detailOrg.secteur ?? "—"}</span></div>
                   <div><span className="text-muted-foreground">Pays:</span> <span className="ml-2">{detailOrg.pays ?? "—"}</span></div>
-                  <div><span className="text-muted-foreground">Statut:</span> <Badge className="ml-2" variant={detailOrg.statut === "actif" ? "default" : "destructive"}>{detailOrg.statut}</Badge></div>
-                  <div><span className="text-muted-foreground">Plan:</span> <Badge className="ml-2" variant="secondary">{(detailOrg as any).subscription_plans?.name ?? "—"}</Badge></div>
+                  <div><span className="text-muted-foreground">Statut:</span> <Badge className="ml-2" variant={detailOrg.statut === "actif" ? "success" : "danger"}>{detailOrg.statut}</Badge></div>
+                  <div><span className="text-muted-foreground">Plan:</span> <Badge className="ml-2" variant="neutral">{(detailOrg as any).subscription_plans?.name ?? "—"}</Badge></div>
                   <div><span className="text-muted-foreground">Inscription:</span> <span className="ml-2">{new Date(detailOrg.created_at).toLocaleDateString("fr-FR")}</span></div>
                   <div><span className="text-muted-foreground">Spécial:</span> <span className="ml-2">{detailOrg.special_status ?? "Aucun"}</span></div>
                 </div>
@@ -279,7 +279,7 @@ export default function AdminOrganizations() {
                   ) : orgProfiles.map(p => (
                     <div key={p.id} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
                       <span className="text-sm">{p.full_name ?? "Sans nom"}</span>
-                      <Badge variant={p.statut === "actif" ? "default" : "secondary"}>{p.statut}</Badge>
+                      <Badge variant={p.statut === "actif" ? "success" : "neutral"}>{p.statut}</Badge>
                     </div>
                   ))}
                 </div>

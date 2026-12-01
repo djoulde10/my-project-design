@@ -57,7 +57,7 @@ export default function AdminAuditGlobal() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk'] flex items-center gap-2">
+          <h1 className="page-title flex items-center gap-2">
             <Shield className="w-6 h-6 text-destructive" /> Journal d'audit global
           </h1>
           <p className="text-muted-foreground text-sm mt-1">Toutes les actions effectuées par les Super Admin</p>

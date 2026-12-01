@@ -114,7 +114,7 @@ export default function AdminDashboard() {
   return (
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div>
-        <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Vue d'ensemble</h1>
+        <h1 className="page-title">Vue d'ensemble</h1>
         <p className="text-muted-foreground text-sm mt-1">Statistiques globales de la plateforme</p>
       </div>
 
@@ -198,13 +198,13 @@ export default function AdminDashboard() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="neutral" className="text-[10px]">
                       {(org as any).subscription_plans?.name ?? "—"}
                     </Badge>
                     {org.special_status && (
                       <Badge variant="outline" className="text-[10px]">{org.special_status}</Badge>
                     )}
-                    <Badge variant={org.statut === "actif" ? "default" : "destructive"} className="text-[10px]">
+                    <Badge variant={org.statut === "actif" ? "success" : "danger"} className="text-[10px]">
                       {org.statut}
                     </Badge>
                   </div>

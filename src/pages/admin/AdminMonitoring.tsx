@@ -40,7 +40,7 @@ export default function AdminMonitoring() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Monitoring</h1>
+          <h1 className="page-title">Monitoring</h1>
           <p className="text-muted-foreground text-sm mt-1">Surveillance en temps réel de la plateforme</p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchErrors}><RefreshCw className="w-4 h-4 mr-2" /> Actualiser</Button>
@@ -122,7 +122,7 @@ export default function AdminMonitoring() {
               ) : errors.map(e => (
                 <TableRow key={e.id}>
                   <TableCell>
-                    <Badge variant={e.level === "error" ? "destructive" : "secondary"}>{e.level}</Badge>
+                    <Badge variant={e.level === "error" ? "danger" : "neutral"}>{e.level}</Badge>
                   </TableCell>
                   <TableCell className="text-sm">{e.category}</TableCell>
                   <TableCell className="text-sm max-w-xs truncate">{e.message}</TableCell>

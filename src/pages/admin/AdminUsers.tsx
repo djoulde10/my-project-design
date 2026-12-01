@@ -67,7 +67,7 @@ export default function AdminUsers() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Utilisateurs globaux</h1>
+          <h1 className="page-title">Utilisateurs globaux</h1>
           <p className="text-muted-foreground text-sm mt-1">Tous les utilisateurs de la plateforme, toutes organisations confondues</p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchAll}><RefreshCw className="w-4 h-4 mr-2" /> Actualiser</Button>
@@ -139,11 +139,11 @@ export default function AdminUsers() {
                     <div className="flex flex-wrap gap-1">
                       {u.app_roles.length === 0 ? <span className="text-xs text-muted-foreground">—</span> :
                         u.app_roles.map((r: string) => (
-                          <Badge key={r} variant={r.includes("super_admin") ? "destructive" : r.includes("admin") ? "default" : "secondary"} className="text-[10px]">{r}</Badge>
+                          <Badge key={r} variant={r.includes("super_admin") ? "danger" : r.includes("admin") ? "info" : "neutral"} className="text-[10px]">{r}</Badge>
                         ))}
                     </div>
                   </TableCell>
-                  <TableCell><Badge variant={u.statut === "actif" ? "default" : "secondary"}>{u.statut}</Badge></TableCell>
+                  <TableCell><Badge variant={u.statut === "actif" ? "success" : "neutral"}>{u.statut}</Badge></TableCell>
                   <TableCell className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString("fr-FR")}</TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="sm" onClick={() => toggleStatus(u)}>

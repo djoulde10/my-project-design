@@ -57,12 +57,12 @@ export default function AdminBroadcasts() {
   };
 
   const levelIcon = (l: string) => l === "warning" ? AlertTriangle : l === "success" ? CheckCircle2 : Info;
-  const levelVariant = (l: string): any => l === "warning" ? "secondary" : l === "success" ? "default" : "outline";
+  const levelVariant = (l: string): any => l === "warning" ? "warning" : l === "success" ? "success" : "info";
 
   return (
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div>
-        <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk'] flex items-center gap-2">
+        <h1 className="page-title flex items-center gap-2">
           <Megaphone className="w-6 h-6 text-destructive" /> Diffusions globales
         </h1>
         <p className="text-muted-foreground text-sm mt-1">Envoyer des annonces à tout ou partie de la plateforme</p>

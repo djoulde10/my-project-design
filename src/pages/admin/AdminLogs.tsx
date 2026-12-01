@@ -94,16 +94,16 @@ export default function AdminLogs() {
   useEffect(() => { fetchLogs(); }, [filter, levelFilter, page]);
 
   const actionColor = (action: string) => {
-    if (action === "DELETE" || action.includes("suppression") || action.includes("revocation")) return "destructive";
-    if (action === "INSERT" || action.includes("creation") || action.includes("activation")) return "default";
-    return "secondary";
+    if (action === "DELETE" || action.includes("suppression") || action.includes("revocation")) return "danger";
+    if (action === "INSERT" || action.includes("creation") || action.includes("activation")) return "success";
+    return "neutral";
   };
 
   const levelColor = (level: string) => {
     switch (level) {
-      case "error": return "destructive";
-      case "warning": return "secondary";
-      default: return "outline";
+      case "error": return "danger";
+      case "warning": return "warning";
+      default: return "neutral";
     }
   };
 
@@ -156,7 +156,7 @@ export default function AdminLogs() {
     <div className="p-4 lg:p-8 space-y-6 overflow-y-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">Logs système</h1>
+          <h1 className="page-title">Logs système</h1>
           <p className="text-muted-foreground text-sm mt-1">Journal d'activité Super Admin & système — {total} actions admin</p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchLogs}><RefreshCw className="w-4 h-4 mr-2" /> Actualiser</Button>

@@ -123,7 +123,7 @@ export default function UserManagement() {
     {
       key: "statut", label: "Statut", width: "w-[110px]",
       accessor: (p) => p.statut,
-      render: (p) => <Badge variant={p.statut === "actif" ? "default" : "destructive"}>{p.statut === "actif" ? "Actif" : "Suspendu"}</Badge>,
+      render: (p) => <Badge variant={p.statut === "actif" ? "success" : "danger"}>{p.statut === "actif" ? "Actif" : "Suspendu"}</Badge>,
     },
     {
       key: "created", label: "Date de création", width: "w-[150px]",
@@ -167,7 +167,7 @@ export default function UserManagement() {
     <div className="p-6 lg:p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Gestion des utilisateurs</h1>
+          <h1 className="page-title">Gestion des utilisateurs</h1>
           <p className="text-muted-foreground">Créer, modifier et gérer les comptes utilisateurs</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>

@@ -256,7 +256,7 @@ export default function AdminApiManagement() {
     <div className="p-4 lg:p-8 space-y-6 max-w-[1400px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground font-['Space_Grotesk']">API Management</h1>
+          <h1 className="page-title">API Management</h1>
           <p className="text-sm text-muted-foreground mt-1">Supervision globale de l'API publique</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => {
@@ -453,9 +453,9 @@ export default function AdminApiManagement() {
                       </TableCell>
                       <TableCell>
                         {key.is_active && !key.revoked_at ? (
-                          <Badge className="bg-chart-2/15 text-chart-2 border-chart-2/30 text-xs"><CheckCircle2 className="w-3 h-3 mr-1" />Actif</Badge>
+                          <Badge variant="success" className="text-xs"><CheckCircle2 className="w-3 h-3 mr-1" />Actif</Badge>
                         ) : (
-                          <Badge variant="destructive" className="text-xs"><XCircle className="w-3 h-3 mr-1" />Désactivé</Badge>
+                          <Badge variant="danger" className="text-xs"><XCircle className="w-3 h-3 mr-1" />Désactivé</Badge>
                         )}
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">{format(new Date(key.created_at), "dd/MM/yyyy", { locale: fr })}</TableCell>
@@ -590,7 +590,7 @@ export default function AdminApiManagement() {
                       </TableCell>
                       <TableCell><code className="text-xs text-foreground">{log.endpoint}</code></TableCell>
                       <TableCell>
-                        <Badge variant={log.status_code < 400 ? "secondary" : "destructive"} className="text-xs">
+                        <Badge variant={log.status_code < 400 ? "success" : "danger"} className="text-xs">
                           {log.status_code}
                         </Badge>
                       </TableCell>
@@ -676,7 +676,7 @@ export default function AdminApiManagement() {
               <div className="space-y-2">
                 {requestLogs.slice(0, 10).map((log: any) => (
                   <div key={log.id} className="flex items-center gap-3 p-2 rounded-lg border bg-muted/10 text-sm">
-                    <Badge variant={log.status_code < 400 ? "secondary" : "destructive"} className="text-[10px] w-12 justify-center">{log.status_code}</Badge>
+                    <Badge variant={log.status_code < 400 ? "success" : "danger"} className="text-[10px] w-12 justify-center">{log.status_code}</Badge>
                     <Badge variant="outline" className="text-[10px] font-mono w-14 justify-center">{log.method}</Badge>
                     <code className="text-xs text-foreground flex-1 truncate">{log.endpoint}</code>
                     <span className="text-xs text-muted-foreground whitespace-nowrap">{log.response_time_ms}ms</span>
