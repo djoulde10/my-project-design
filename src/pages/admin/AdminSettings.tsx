@@ -30,7 +30,7 @@ export default function AdminSettings() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
-            <p>Les tables de données sont gérées automatiquement par Lovable Cloud.</p>
+            <p>Les données de la plateforme sont gérées automatiquement.</p>
             <p>Les sauvegardes sont automatiques.</p>
           </CardContent>
         </Card>
