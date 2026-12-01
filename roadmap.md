@@ -20,3 +20,9 @@
 - [ ] Choisir l'hébergeur, le fournisseur d'IA et fournir les clés — attend la décision du propriétaire.
 - [ ] Bascule finale et vérifications sur le nouvel environnement.
 
+# Refonte visuelle « Gouvernance & IA »
+
+- [x] Nouvelle page de connexion en deux volets.
+- [x] Menu latéral et barre du haut affinés (page active, titre de la page).
+- [x] Tableau de bord hiérarchisé : en-tête de marque, bandeau d'indicateurs, statuts lisibles.
+- [x] Couleurs de statut harmonisées sur toutes les pages et tableaux.

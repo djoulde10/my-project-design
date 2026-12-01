@@ -34,11 +34,11 @@ const categoryLabels: Record<string, string> = {
 };
 
 const categoryColors: Record<string, string> = {
-  pv: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-  politique: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-  rapport: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200",
-  juridique: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
-  presentation: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+  pv: "bg-info/15 text-info",
+  politique: "bg-primary/15 text-primary",
+  rapport: "bg-warning/15 text-warning",
+  juridique: "bg-destructive/15 text-destructive",
+  presentation: "bg-success/15 text-success",
   autre: "bg-muted text-muted-foreground",
 };
 

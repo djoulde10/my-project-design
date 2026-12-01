@@ -208,10 +208,10 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
         </Button>
       </div>
 
-      <Card className="border-amber-200 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/30">
+      <Card className="border-warning/30 bg-warning/10">
         <CardContent className="p-3 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-          <p className="text-sm text-amber-800 dark:text-amber-200">
+          <AlertTriangle className="w-4 h-4 text-warning mt-0.5 shrink-0" />
+          <p className="text-sm text-warning">
             Les éléments ci-dessous sont des <strong>suggestions générées par l'IA</strong>. Veuillez les examiner attentivement avant de les valider. Rien n'est enregistré automatiquement.
           </p>
         </CardContent>
@@ -248,7 +248,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
             analysis.decisions.map((d, i) => {
               const status = decisionStatuses[i] || "pending";
               return (
-                <div key={i} className={`p-3 rounded-lg border ${status === "accepted" ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800" : status === "rejected" ? "bg-muted/50 border-muted opacity-60" : "bg-background"}`}>
+                <div key={i} className={`p-3 rounded-lg border ${status === "accepted" ? "bg-success/10 border-success/30" : status === "rejected" ? "bg-muted/50 border-muted opacity-60" : "bg-background"}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 space-y-1">
                       <p className="text-sm font-medium">{d.text}</p>
@@ -264,7 +264,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
                         <Button size="sm" variant="ghost" onClick={() => setEditDecision({ index: i, data: { ...d } })}>
                           <Edit className="w-4 h-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-emerald-600 hover:text-emerald-700" onClick={() => acceptDecision(i, d)}>
+                        <Button size="sm" variant="ghost" className="text-success hover:text-success" onClick={() => acceptDecision(i, d)}>
                           <CheckCircle2 className="w-4 h-4" />
                         </Button>
                         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDecisionStatuses(prev => ({ ...prev, [i]: "rejected" }))}>
@@ -272,7 +272,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
                         </Button>
                       </div>
                     )}
-                    {status === "accepted" && <Badge className="bg-emerald-100 text-emerald-800 shrink-0">✓ Validée</Badge>}
+                    {status === "accepted" && <Badge className="bg-success/15 text-success shrink-0">✓ Validée</Badge>}
                     {status === "rejected" && <Badge variant="secondary" className="shrink-0">Rejetée</Badge>}
                   </div>
                 </div>
@@ -298,7 +298,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
             analysis.actions.map((a, i) => {
               const status = actionStatuses[i] || "pending";
               return (
-                <div key={i} className={`p-3 rounded-lg border ${status === "accepted" ? "bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800" : status === "rejected" ? "bg-muted/50 border-muted opacity-60" : "bg-background"}`}>
+                <div key={i} className={`p-3 rounded-lg border ${status === "accepted" ? "bg-success/10 border-success/30" : status === "rejected" ? "bg-muted/50 border-muted opacity-60" : "bg-background"}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 space-y-1">
                       <p className="text-sm font-medium">{a.title}</p>
@@ -313,7 +313,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
                         <Button size="sm" variant="ghost" onClick={() => { setEditAction({ index: i, data: { ...a } }); setEditActionMemberId(""); }}>
                           <Edit className="w-4 h-4" />
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-emerald-600 hover:text-emerald-700" onClick={() => acceptAction(i, a)}>
+                        <Button size="sm" variant="ghost" className="text-success hover:text-success" onClick={() => acceptAction(i, a)}>
                           <CheckCircle2 className="w-4 h-4" />
                         </Button>
                         <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setActionStatuses(prev => ({ ...prev, [i]: "rejected" }))}>
@@ -321,7 +321,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
                         </Button>
                       </div>
                     )}
-                    {status === "accepted" && <Badge className="bg-emerald-100 text-emerald-800 shrink-0">✓ Validée</Badge>}
+                    {status === "accepted" && <Badge className="bg-success/15 text-success shrink-0">✓ Validée</Badge>}
                     {status === "rejected" && <Badge variant="secondary" className="shrink-0">Rejetée</Badge>}
                   </div>
                 </div>

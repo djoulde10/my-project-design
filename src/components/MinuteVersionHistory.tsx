@@ -149,7 +149,7 @@ export default function MinuteVersionHistory({
                       key={i}
                       className={
                         d.type === "added"
-                          ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 px-2 py-0.5"
+                          ? "bg-success/10 text-success px-2 py-0.5"
                           : d.type === "removed"
                           ? "bg-destructive/10 text-destructive px-2 py-0.5 line-through"
                           : "px-2 py-0.5 text-muted-foreground"

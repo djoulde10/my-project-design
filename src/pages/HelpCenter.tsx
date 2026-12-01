@@ -19,7 +19,7 @@ const guides = [
   {
     category: "Démarrage",
     icon: Rocket,
-    color: "text-emerald-500",
+    color: "text-success",
     items: [
       {
         title: "Premiers pas avec la plateforme",
@@ -36,7 +36,7 @@ const guides = [
   {
     category: "Sessions & Réunions",
     icon: Calendar,
-    color: "text-blue-500",
+    color: "text-info",
     items: [
       {
         title: "Créer une nouvelle session",
@@ -58,7 +58,7 @@ const guides = [
   {
     category: "Procès-verbaux & IA",
     icon: Brain,
-    color: "text-purple-500",
+    color: "text-primary",
     items: [
       {
         title: "Générer un PV avec l'IA",
@@ -75,7 +75,7 @@ const guides = [
   {
     category: "Gouvernance",
     icon: Gavel,
-    color: "text-amber-500",
+    color: "text-warning",
     items: [
       {
         title: "Créer et suivre des décisions",
@@ -92,7 +92,7 @@ const guides = [
   {
     category: "Gestion",
     icon: Settings,
-    color: "text-slate-500",
+    color: "text-muted-foreground",
     items: [
       {
         title: "Gérer les membres",

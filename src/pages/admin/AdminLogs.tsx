@@ -134,7 +134,7 @@ export default function AdminLogs() {
             <div key={k} className="text-xs truncate">
               <span className="font-medium text-foreground">{k}</span>:{" "}
               <span className="text-destructive/70 line-through">{JSON.stringify(details.old[k])?.slice(0, 25)}</span>{" "}
-              → <span className="text-emerald-700 dark:text-emerald-400">{JSON.stringify(details.new[k])?.slice(0, 25)}</span>
+              → <span className="text-success">{JSON.stringify(details.new[k])?.slice(0, 25)}</span>
             </div>
           ))}
           {changed.length > 2 && <span className="text-xs text-muted-foreground">+{changed.length - 2} champs</span>}
@@ -335,7 +335,7 @@ export default function AdminLogs() {
                             <TableRow key={k}>
                               <TableCell className="font-mono text-xs font-medium">{k}</TableCell>
                               <TableCell className="text-xs text-destructive/70 max-w-[200px] truncate">{JSON.stringify(detailLog.details.old[k])}</TableCell>
-                              <TableCell className="text-xs text-emerald-700 dark:text-emerald-400 max-w-[200px] truncate">{JSON.stringify(detailLog.details.new[k])}</TableCell>
+                              <TableCell className="text-xs text-success max-w-[200px] truncate">{JSON.stringify(detailLog.details.new[k])}</TableCell>
                             </TableRow>
                           ))}
                       </TableBody>

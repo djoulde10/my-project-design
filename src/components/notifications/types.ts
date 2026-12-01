@@ -28,7 +28,7 @@ export const priorityMap: Record<string, NotificationPriority> = {
 
 export const priorityConfig: Record<NotificationPriority, { label: string; color: string; bgColor: string; dotColor: string }> = {
   critical: { label: "Critique", color: "text-destructive", bgColor: "bg-destructive/10", dotColor: "bg-destructive" },
-  important: { label: "Important", color: "text-amber-600 dark:text-amber-400", bgColor: "bg-amber-500/10", dotColor: "bg-amber-500" },
+  important: { label: "Important", color: "text-warning", bgColor: "bg-warning/10", dotColor: "bg-warning" },
   info: { label: "Information", color: "text-primary", bgColor: "bg-primary/10", dotColor: "bg-primary" },
 };
 

@@ -24,10 +24,10 @@ import PageSkeleton from "@/components/PageSkeleton";
 type Status = "a_faire" | "en_cours" | "terminee" | "en_retard" | "annulee";
 
 const statusConfig: Record<Status, { label: string; color: string; icon: any }> = {
-  a_faire: { label: "À faire", color: "bg-slate-100 text-slate-700 border-slate-200", icon: ListChecks },
-  en_cours: { label: "En cours", color: "bg-blue-100 text-blue-800 border-blue-200", icon: Clock },
-  terminee: { label: "Fait", color: "bg-emerald-100 text-emerald-800 border-emerald-200", icon: CheckCircle2 },
-  en_retard: { label: "En retard", color: "bg-red-100 text-red-800 border-red-200", icon: AlertTriangle },
+  a_faire: { label: "À faire", color: "bg-muted text-muted-foreground border-border", icon: ListChecks },
+  en_cours: { label: "En cours", color: "bg-info/15 text-info border-info/30", icon: Clock },
+  terminee: { label: "Fait", color: "bg-success/15 text-success border-success/30", icon: CheckCircle2 },
+  en_retard: { label: "En retard", color: "bg-destructive/15 text-destructive border-destructive/30", icon: AlertTriangle },
   annulee: { label: "Annulée", color: "bg-muted text-muted-foreground border-border", icon: XCircle },
 };
 
@@ -43,8 +43,8 @@ const sessionTypeLabel = (t?: string | null) =>
   t === "extraordinaire" ? "EXTRAORDINAIRE" : t === "ordinaire" ? "ORDINAIRE" : "—";
 
 const sessionTypeBadge = (t?: string | null) => {
-  if (t === "extraordinaire") return "bg-orange-100 text-orange-800 border-orange-200";
-  if (t === "ordinaire") return "bg-indigo-100 text-indigo-800 border-indigo-200";
+  if (t === "extraordinaire") return "bg-warning/15 text-warning border-warning/30";
+  if (t === "ordinaire") return "bg-primary/15 text-primary border-primary/30";
   return "bg-muted text-muted-foreground";
 };
 
@@ -231,11 +231,11 @@ export default function Actions() {
         const soon = a.due_date && a.due_date >= today && a.due_date <= inSevenDays;
         return (
           <div>
-            <span className={cn(a._autoLate && "text-destructive font-medium", soon && !a._autoLate && "text-amber-600 font-medium")}>
+            <span className={cn(a._autoLate && "text-destructive font-medium", soon && !a._autoLate && "text-warning font-medium")}>
               {formatDate(a.due_date)}
             </span>
             {a._autoLate && <p className="text-[10px] text-destructive">En retard</p>}
-            {soon && !a._autoLate && <p className="text-[10px] text-amber-600">Échéance proche</p>}
+            {soon && !a._autoLate && <p className="text-[10px] text-warning">Échéance proche</p>}
           </div>
         );
       },

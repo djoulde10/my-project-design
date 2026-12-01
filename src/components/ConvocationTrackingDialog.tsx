@@ -87,9 +87,9 @@ export default function ConvocationTrackingDialog({ open, onOpenChange, sessionI
 
         <div className="grid grid-cols-4 gap-3 my-4">
           <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold">{total}</div><div className="text-xs text-muted-foreground">Destinataires</div></div>
-          <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold text-green-600">{viewed}</div><div className="text-xs text-muted-foreground">Vues</div></div>
-          <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold text-blue-600">{sent}</div><div className="text-xs text-muted-foreground">Envoyées</div></div>
-          <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold text-orange-600">{pending + failed}</div><div className="text-xs text-muted-foreground">En attente</div></div>
+          <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold text-success">{viewed}</div><div className="text-xs text-muted-foreground">Vues</div></div>
+          <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold text-info">{sent}</div><div className="text-xs text-muted-foreground">Envoyées</div></div>
+          <div className="rounded-md border p-3 text-center"><div className="text-2xl font-bold text-warning">{pending + failed}</div><div className="text-xs text-muted-foreground">En attente</div></div>
         </div>
 
         <div className="flex gap-2 mb-3">
@@ -128,7 +128,7 @@ export default function ConvocationTrackingDialog({ open, onOpenChange, sessionI
                   </TableCell>
                   <TableCell>
                     {r.viewed_at ? (
-                      <span className="flex items-center gap-1 text-green-600 text-sm"><CheckCircle2 className="w-4 h-4" />{new Date(r.viewed_at).toLocaleDateString("fr-FR")}</span>
+                      <span className="flex items-center gap-1 text-success text-sm"><CheckCircle2 className="w-4 h-4" />{new Date(r.viewed_at).toLocaleDateString("fr-FR")}</span>
                     ) : (
                       <span className="flex items-center gap-1 text-muted-foreground text-sm"><XCircle className="w-4 h-4" />Non lu</span>
                     )}

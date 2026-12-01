@@ -4,9 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { showSuccess, showError } from "@/lib/toastHelpers";
-import { Shield, ArrowLeft } from "lucide-react";
+import { Shield, ArrowLeft, CalendarDays, FileText, Gavel, Lock } from "lucide-react";
+
+const highlights = [
+  { icon: CalendarDays, title: "Sessions et convocations", text: "Planifiez les réunions et suivez qui a consulté sa convocation." },
+  { icon: FileText, title: "Procès-verbaux assistés", text: "Rédigez, faites valider et publiez les PV dans un circuit maîtrisé." },
+  { icon: Gavel, title: "Résolutions suivies", text: "Chaque décision garde son responsable, son échéance et son état." },
+];
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -72,41 +77,72 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      {/* Decorative background for desktop */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-1/4 -right-1/4 w-[600px] h-[600px] rounded-full bg-primary/[0.04] blur-3xl" />
-        <div className="absolute -bottom-1/4 -left-1/4 w-[500px] h-[500px] rounded-full bg-accent/[0.06] blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary shadow-lg shadow-primary/25 mb-4">
-            <Shield className="w-7 h-7 text-primary-foreground" />
+    <div className="min-h-screen grid lg:grid-cols-[1.05fr_1fr] bg-background">
+      {/* Brand panel */}
+      <aside className="surface-brand relative hidden lg:flex flex-col justify-between p-12 xl:p-16">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-foreground/10 ring-1 ring-primary-foreground/20">
+            <Shield className="h-5 w-5" />
           </div>
-          <h1 className="text-3xl font-bold text-foreground tracking-tight">GovBoard</h1>
-          <p className="text-muted-foreground mt-1 text-sm">Plateforme de gouvernance d'entreprise</p>
+          <span className="text-lg font-semibold tracking-tight font-['Space_Grotesk']">GovBoard</span>
         </div>
 
-        {!showForgotPassword ? (
-          <Card className="shadow-xl shadow-foreground/[0.03] border-border/60">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-xl">{isLogin ? "Connexion" : "Inscription"}</CardTitle>
-              <CardDescription>
+        <div className="max-w-lg">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Gouvernance d'entreprise</p>
+          <h2 className="mt-5 font-display text-4xl xl:text-5xl font-medium leading-[1.1] tracking-tight">
+            Les décisions de votre conseil, claires et tracées.
+          </h2>
+          <ul className="mt-10 space-y-6">
+            {highlights.map((h) => (
+              <li key={h.title} className="flex gap-4">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-foreground/10 ring-1 ring-primary-foreground/15">
+                  <h.icon className="h-4 w-4 text-accent" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">{h.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-primary-foreground/70">{h.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="flex items-center gap-2 text-xs text-primary-foreground/60">
+          <Lock className="h-3.5 w-3.5" />
+          Accès réservé aux membres autorisés de l'organisation
+        </p>
+      </aside>
+
+      {/* Form panel */}
+      <main className="flex flex-col justify-center px-6 py-10 sm:px-12">
+        <div className="mx-auto w-full max-w-sm">
+          <div className="mb-10 flex items-center gap-3 lg:hidden">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Shield className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-lg font-semibold tracking-tight font-['Space_Grotesk'] leading-none">GovBoard</p>
+              <p className="mt-1 text-xs text-muted-foreground">Plateforme de gouvernance d'entreprise</p>
+            </div>
+          </div>
+
+          {!showForgotPassword ? (
+            <>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{isLogin ? "Connexion" : "Inscription"}</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
                 {isLogin ? "Accédez à votre espace de gouvernance" : "Créez votre compte"}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              </p>
+
+              <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                 {!isLogin && (
                   <div className="space-y-2">
                     <Label htmlFor="fullName">Nom complet</Label>
-                    <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="Jean Dupont" />
+                    <Input id="fullName" className="h-11" value={fullName} onChange={(e) => setFullName(e.target.value)} required placeholder="Jean Dupont" autoComplete="name" />
                   </div>
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="vous@entreprise.com" />
+                  <Input id="email" type="email" className="h-11" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="vous@entreprise.com" autoComplete="email" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -115,19 +151,20 @@ export default function Auth() {
                       <button
                         type="button"
                         onClick={() => setShowForgotPassword(true)}
-                        className="text-xs text-muted-foreground hover:text-primary transition-colors"
+                        className="text-xs font-medium text-primary hover:underline underline-offset-4"
                       >
                         Mot de passe oublié ?
                       </button>
                     )}
                   </div>
-                  <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="••••••••" />
+                  <Input id="password" type="password" className="h-11" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="••••••••" autoComplete={isLogin ? "current-password" : "new-password"} />
                 </div>
-                <Button type="submit" className="w-full h-10" disabled={loading}>
+                <Button type="submit" className="w-full h-11 text-sm font-semibold" disabled={loading}>
                   {loading ? "Chargement..." : isLogin ? "Se connecter" : "S'inscrire"}
                 </Button>
               </form>
-              <div className="mt-5 pt-4 border-t text-center">
+
+              <div className="mt-8 border-t pt-6 text-center">
                 <button
                   type="button"
                   onClick={() => setIsLogin(!isLogin)}
@@ -136,34 +173,32 @@ export default function Auth() {
                   {isLogin ? "Pas de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
                 </button>
               </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="shadow-xl shadow-foreground/[0.03] border-border/60">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-xl">Réinitialiser le mot de passe</CardTitle>
-              <CardDescription>Entrez votre e-mail pour recevoir un lien de réinitialisation.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleForgotPassword} className="space-y-4">
+            </>
+          ) : (
+            <>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">Réinitialiser le mot de passe</h1>
+              <p className="mt-2 text-sm text-muted-foreground">Entrez votre e-mail pour recevoir un lien de réinitialisation.</p>
+
+              <form onSubmit={handleForgotPassword} className="mt-8 space-y-5">
                 <div className="space-y-2">
                   <Label htmlFor="resetEmail">Email</Label>
                   <Input
                     id="resetEmail"
                     type="email"
+                    className="h-11"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     required
                     placeholder="vous@entreprise.com"
+                    autoComplete="email"
                   />
                 </div>
-                <div className="flex gap-2">
-                  <Button type="submit" className="flex-1 h-10" disabled={resetLoading}>
-                    {resetLoading ? "Envoi..." : "Envoyer le lien"}
-                  </Button>
-                </div>
+                <Button type="submit" className="w-full h-11 text-sm font-semibold" disabled={resetLoading}>
+                  {resetLoading ? "Envoi..." : "Envoyer le lien"}
+                </Button>
               </form>
-              <div className="mt-4 pt-3 border-t">
+
+              <div className="mt-8 border-t pt-6">
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(false)}
@@ -173,14 +208,14 @@ export default function Auth() {
                   Retour à la connexion
                 </button>
               </div>
-            </CardContent>
-          </Card>
-        )}
+            </>
+          )}
 
-        <p className="text-center text-[11px] text-muted-foreground/60 mt-6">
-          © {new Date().getFullYear()} GovBoard — Tous droits réservés
-        </p>
-      </div>
+          <p className="mt-12 text-center text-[11px] text-muted-foreground">
+            © {new Date().getFullYear()} GovBoard — Tous droits réservés
+          </p>
+        </div>
+      </main>
     </div>
   );
 }

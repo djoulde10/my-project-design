@@ -13,3 +13,9 @@
 - Frontend backend URLs derive from `VITE_SUPABASE_URL`, not from the project id, so a self-hosted domain works.
 - `lovable-tagger` is loaded optionally in `vite.config.ts` so removing the package does not break the build.
 - Self-hosting material lives in `deploy/`; update `deploy/.env.example` and `deploy/README.md` whenever a function reads a new secret.
+
+# Design system
+
+- Status and category colours come from the semantic tokens (`success`, `warning`, `info`, `destructive`) and the matching `Badge` variants, never Tailwind palette classes, so company colour overrides and dark mode stay consistent.
+- Brand panels (sign-in side panel, dashboard header) use the `.surface-brand` class from `src/index.css` so they follow the organisation's primary colour.
+- Sidebar hover and active states are built from `sidebar-foreground` opacity, not `sidebar-accent`, so they stay legible on any custom sidebar colour.

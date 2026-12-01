@@ -19,15 +19,15 @@ type Category =
   | "members" | "permissions" | "ai" | "convocations" | "other";
 
 const categoryMeta: Record<Category, { label: string; icon: any; color: string; bg: string; ring: string }> = {
-  meetings:     { label: "Réunions",      icon: CalendarDays,    color: "text-blue-600 dark:text-blue-400",    bg: "bg-blue-500/10",    ring: "ring-blue-500/20" },
-  minutes:      { label: "Procès-verbaux",icon: ClipboardCheck,  color: "text-violet-600 dark:text-violet-400",bg: "bg-violet-500/10",  ring: "ring-violet-500/20" },
-  documents:    { label: "Documents",     icon: FolderOpen,      color: "text-amber-600 dark:text-amber-400",  bg: "bg-amber-500/10",   ring: "ring-amber-500/20" },
-  decisions:    { label: "Décisions",     icon: Gavel,           color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-500/10", ring: "ring-emerald-500/20" },
-  actions:      { label: "Actions",       icon: CheckCircle2,    color: "text-sky-600 dark:text-sky-400",      bg: "bg-sky-500/10",     ring: "ring-sky-500/20" },
-  members:      { label: "Membres",       icon: Users,           color: "text-indigo-600 dark:text-indigo-400",bg: "bg-indigo-500/10",  ring: "ring-indigo-500/20" },
-  permissions:  { label: "Permissions",   icon: Shield,          color: "text-rose-600 dark:text-rose-400",    bg: "bg-rose-500/10",    ring: "ring-rose-500/20" },
+  meetings:     { label: "Réunions",      icon: CalendarDays,    color: "text-info",    bg: "bg-info/10",    ring: "ring-info/20" },
+  minutes:      { label: "Procès-verbaux",icon: ClipboardCheck,  color: "text-primary",bg: "bg-primary/10",  ring: "ring-primary/20" },
+  documents:    { label: "Documents",     icon: FolderOpen,      color: "text-warning",  bg: "bg-warning/10",   ring: "ring-warning/20" },
+  decisions:    { label: "Décisions",     icon: Gavel,           color: "text-success", bg: "bg-success/10", ring: "ring-success/20" },
+  actions:      { label: "Actions",       icon: CheckCircle2,    color: "text-info",      bg: "bg-info/10",     ring: "ring-info/20" },
+  members:      { label: "Membres",       icon: Users,           color: "text-primary",bg: "bg-primary/10",  ring: "ring-primary/20" },
+  permissions:  { label: "Permissions",   icon: Shield,          color: "text-destructive",    bg: "bg-destructive/10",    ring: "ring-destructive/20" },
   ai:           { label: "Intelligence",  icon: Sparkles,        color: "text-fuchsia-600 dark:text-fuchsia-400", bg: "bg-fuchsia-500/10", ring: "ring-fuchsia-500/20" },
-  convocations: { label: "Convocations",  icon: Mail,            color: "text-cyan-600 dark:text-cyan-400",    bg: "bg-cyan-500/10",    ring: "ring-cyan-500/20" },
+  convocations: { label: "Convocations",  icon: Mail,            color: "text-info",    bg: "bg-info/10",    ring: "ring-info/20" },
   other:        { label: "Autre",         icon: History,         color: "text-muted-foreground",                bg: "bg-muted",          ring: "ring-border" },
 };
 
@@ -429,7 +429,7 @@ export default function AuditLog() {
                           <div key={k} className="text-xs grid grid-cols-3 gap-2 p-2 rounded bg-muted/40">
                             <span className="font-medium">{k}</span>
                             <span className="text-destructive/70 truncate line-through">{String(JSON.stringify(detailLog.details.old[k])).slice(0, 60)}</span>
-                            <span className="text-emerald-700 dark:text-emerald-400 truncate">{String(JSON.stringify(detailLog.details.new[k])).slice(0, 60)}</span>
+                            <span className="text-success truncate">{String(JSON.stringify(detailLog.details.new[k])).slice(0, 60)}</span>
                           </div>
                         ))}
                     </div>

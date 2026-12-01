@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Space+Grotesk:wght@300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:opsz,wght@9..144,400..600&family=Space+Grotesk:wght@300..700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -22,7 +22,7 @@
     --secondary-foreground: 220 30% 15%;
 
     --muted: 220 15% 94%;
-    --muted-foreground: 220 10% 45%;
+    --muted-foreground: 220 12% 40%;
 
     --accent: 42 90% 55%;
     --accent-foreground: 220 30% 10%;
@@ -30,11 +30,17 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 88%;
-    --input: 220 15% 88%;
+    --border: 220 16% 89%;
+    --input: 220 15% 86%;
     --ring: 225 65% 40%;
 
-    --radius: 0.75rem;
+    --radius: 0.625rem;
+
+    /* Deep institutional surface used behind brand panels */
+    --brand-deep: 226 48% 11%;
+
+    --shadow-card: 0 1px 2px hsl(226 40% 14% / 0.05), 0 1px 1px hsl(226 40% 14% / 0.03);
+    --shadow-elevated: 0 16px 40px -16px hsl(226 45% 14% / 0.22), 0 2px 6px hsl(226 40% 14% / 0.05);
 
     --sidebar-background: 225 35% 15%;
     --sidebar-foreground: 220 15% 85%;
@@ -45,10 +51,12 @@
     --sidebar-border: 225 25% 25%;
     --sidebar-ring: 42 90% 55%;
 
-    --success: 152 60% 40%;
+    --success: 155 62% 30%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
+    --warning: 30 88% 38%;
     --warning-foreground: 0 0% 100%;
+    --info: 205 78% 38%;
+    --info-foreground: 0 0% 100%;
   }
 
   .dark {
@@ -88,6 +96,17 @@
     --sidebar-accent-foreground: 220 15% 85%;
     --sidebar-border: 225 20% 18%;
     --sidebar-ring: 42 85% 50%;
+
+    --brand-deep: 226 48% 7%;
+    --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3);
+    --shadow-elevated: 0 16px 40px -16px hsl(0 0% 0% / 0.6);
+
+    --success: 152 55% 52%;
+    --success-foreground: 225 30% 8%;
+    --warning: 38 90% 58%;
+    --warning-foreground: 225 30% 8%;
+    --info: 205 80% 62%;
+    --info-foreground: 225 30% 8%;
   }
 }
 
@@ -460,6 +479,20 @@
 }
 
 @layer components {
+  /* Brand panel: deep navy washed with the organisation colour, a warm
+     glow in the corner and a faint ruled grid. Used for the sign-in panel
+     and the dashboard header so both share one identity. */
+  .surface-brand {
+    color: hsl(var(--primary-foreground));
+    background-color: hsl(var(--brand-deep));
+    background-image:
+      radial-gradient(circle at 100% 0%, hsl(var(--accent) / 0.2), transparent 42%),
+      linear-gradient(hsl(var(--primary-foreground) / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary-foreground) / 0.035) 1px, transparent 1px),
+      linear-gradient(135deg, hsl(var(--primary) / 0.9), hsl(var(--primary) / 0.35));
+    background-size: auto, 36px 36px, 36px 36px, auto;
+  }
+
   /* Ensure all dialog/sheet content scrolls */
   [data-radix-scroll-area-viewport],
   [role="dialog"] > div {

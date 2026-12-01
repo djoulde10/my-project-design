@@ -40,7 +40,7 @@ const pvStatusLabels: Record<string, string> = {
 };
 const pvStatusColors: Record<string, string> = {
   brouillon: "bg-muted text-muted-foreground",
-  en_attente_validation: "bg-amber-100 text-amber-800",
+  en_attente_validation: "bg-warning/15 text-warning",
   valide: "bg-primary/10 text-primary",
 };
 type PvStatus = "brouillon" | "en_attente_validation" | "valide";
@@ -552,7 +552,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
         </div>
 
         {!pendingPV.sessionId && (
-          <Card className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950">
+          <Card className="border-warning/30 bg-warning/10">
             <CardContent className="p-4">
               <Label className="mb-2 block">Session associée *</Label>
               <Select value={pendingPV.sessionId} onValueChange={(v) => setPendingPV({ ...pendingPV, sessionId: v })}>
@@ -639,7 +639,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             )}
             {/* Secretariat: send for validation */}
             {isSecretariat && viewMinute.pv_status === "brouillon" && (
-              <Button variant="outline" onClick={() => handleSendForValidation(viewMinute.id)} className="gap-1 text-amber-700 border-amber-300 hover:bg-amber-50">
+              <Button variant="outline" onClick={() => handleSendForValidation(viewMinute.id)} className="gap-1 text-warning border-warning/30 hover:bg-warning/10">
                 <Send className="w-3.5 h-3.5 mr-1" />Envoyer pour validation
               </Button>
             )}
@@ -651,7 +651,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             )}
             {/* Secretariat: publish */}
             {isSecretariat && viewMinute.pv_status === "valide" && !viewMinute.is_published && (
-              <Button variant="outline" onClick={() => handlePublishMinute(viewMinute.id)} className="gap-1 text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+              <Button variant="outline" onClick={() => handlePublishMinute(viewMinute.id)} className="gap-1 text-success border-success/30 hover:bg-success/10">
                 <Send className="w-3.5 h-3.5 mr-1" />Publier
               </Button>
             )}
@@ -849,8 +849,8 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
 
           {(isLiveMode || isPaused) && (
             <div className="space-y-3">
-              <div className={`flex items-center gap-2 text-sm ${isPaused ? "text-amber-600" : "text-destructive"}`}>
-                <span className={`w-2 h-2 rounded-full ${isPaused ? "bg-amber-500" : "bg-destructive animate-pulse"}`} />
+              <div className={`flex items-center gap-2 text-sm ${isPaused ? "text-warning" : "text-destructive"}`}>
+                <span className={`w-2 h-2 rounded-full ${isPaused ? "bg-warning" : "bg-destructive animate-pulse"}`} />
                 {isPaused ? "Écoute en pause" : "Écoute en cours — parlez maintenant..."}
               </div>
               <ScrollArea className="h-[150px] rounded-md border bg-muted/30 p-3">
@@ -1065,7 +1065,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                                 <Badge className={pvStatusColors[m.pv_status] ?? "bg-muted text-muted-foreground"}>
                                   {pvStatusLabels[m.pv_status] ?? m.pv_status ?? "Brouillon"}
                                 </Badge>
-                                {m.is_published && <Badge className="bg-emerald-100 text-emerald-800 text-[10px]">Publié</Badge>}
+                                {m.is_published && <Badge className="bg-success/15 text-success text-[10px]">Publié</Badge>}
                               </div>
                             </TableCell>
                             <TableCell className="text-sm text-muted-foreground">
@@ -1074,7 +1074,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                             <TableCell>
                               <div className="flex flex-wrap gap-1">
                                 {isSecretariat && m.pv_status === "brouillon" && (
-                                  <Button variant="outline" size="sm" onClick={() => handleSendForValidation(m.id)} className="gap-1 text-amber-700 border-amber-300 hover:bg-amber-50">
+                                  <Button variant="outline" size="sm" onClick={() => handleSendForValidation(m.id)} className="gap-1 text-warning border-warning/30 hover:bg-warning/10">
                                     <Send className="w-3.5 h-3.5" />Envoyer
                                   </Button>
                                 )}
@@ -1084,7 +1084,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                                   </Button>
                                 )}
                                 {isSecretariat && m.pv_status === "valide" && !m.is_published && (
-                                  <Button variant="outline" size="sm" onClick={() => handlePublishMinute(m.id)} className="gap-1 text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+                                  <Button variant="outline" size="sm" onClick={() => handlePublishMinute(m.id)} className="gap-1 text-success border-success/30 hover:bg-success/10">
                                     <Send className="w-3.5 h-3.5" />Publier
                                   </Button>
                                 )}

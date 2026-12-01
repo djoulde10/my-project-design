@@ -48,6 +48,15 @@ interface DashboardData {
   fullName: string;
 }
 
+const SESSION_STATUS_LABELS: Record<string, string> = {
+  brouillon: "Brouillon", validee: "Validée", tenue: "Tenue", cloturee: "Clôturée", archivee: "Archivée",
+};
+const DECISION_STATUS: Record<string, { label: string; variant: "success" | "danger" | "warning" }> = {
+  adoptee: { label: "Adoptée", variant: "success" },
+  rejetee: { label: "Rejetée", variant: "danger" },
+  ajournee: { label: "Ajournée", variant: "warning" },
+};
+
 const MONTH_NAMES = ["Jan", "Fév", "Mar", "Avr", "Mai", "Jun", "Jul", "Aoû", "Sep", "Oct", "Nov", "Déc"];
 
 export default function Dashboard() {
@@ -196,6 +205,9 @@ export default function Dashboard() {
 
   if (loading || !data) return <PageSkeleton />;
 
+  const todayRaw = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const todayLabel = todayRaw.charAt(0).toUpperCase() + todayRaw.slice(1);
+
   const totalPendingPV = (canSeePendingCA ? data.pendingPVsCA : 0) + (canSeePendingAudit ? data.pendingPVsAudit : 0);
   const executionRate = data.actions > 0 ? Math.round((data.completedActions / data.actions) * 100) : 0;
 
@@ -210,23 +222,23 @@ export default function Dashboard() {
   const totalReunions = data.sessionsOrdinaires + data.sessionsExtraordinaires + data.reunionsAudit;
   const heroStats = [
     { label: "Réunions", sublabel: `${data.sessionsOrdinaires + data.sessionsExtraordinaires} CA · ${data.reunionsAudit} audit`, value: totalReunions, icon: CalendarDays, color: "text-primary", bg: "bg-primary/10", path: (isPresidentAudit && !isPCA) ? "/audit-meetings" : "/sessions" },
-    ...(canSeeAnyPending ? [{ label: "PV en attente", sublabel: "À valider", value: totalPendingPV, icon: FileText, color: "text-amber-600", bg: "bg-amber-100", path: "/meetings" }] : []),
-    ...(pvScope !== "none" ? [{ label: "PV", sublabel: `${data.pvValidated} validés · ${data.pvPending} en attente`, value: data.pvTotal, icon: FileSignature, color: "text-emerald-600", bg: "bg-emerald-100", path: "/meetings" }] : []),
-    { label: "Convocations non lues", sublabel: "À consulter", value: data.unreadConvocations, icon: Bell, color: "text-rose-600", bg: "bg-rose-100", path: "/sessions" },
-    ...(canSeeMembers ? [{ label: "Membres actifs", sublabel: "Dans l'organisation", value: data.activeMembers, icon: Users, color: "text-violet-600", bg: "bg-violet-100", path: "/members" }] : []),
+    ...(canSeeAnyPending ? [{ label: "PV en attente", sublabel: "À valider", value: totalPendingPV, icon: FileText, color: "text-warning", bg: "bg-warning/15", path: "/meetings" }] : []),
+    ...(pvScope !== "none" ? [{ label: "PV", sublabel: `${data.pvValidated} validés · ${data.pvPending} en attente`, value: data.pvTotal, icon: FileSignature, color: "text-success", bg: "bg-success/15", path: "/meetings" }] : []),
+    { label: "Convocations non lues", sublabel: "À consulter", value: data.unreadConvocations, icon: Bell, color: "text-destructive", bg: "bg-destructive/15", path: "/sessions" },
+    ...(canSeeMembers ? [{ label: "Membres actifs", sublabel: "Dans l'organisation", value: data.activeMembers, icon: Users, color: "text-primary", bg: "bg-primary/15", path: "/members" }] : []),
   ];
 
   const toneClass = (tone: string) =>
     tone === "danger" ? "bg-destructive/10 text-destructive border-destructive/20" :
-    tone === "warn" ? "bg-amber-50 text-amber-700 border-amber-200" :
-    tone === "ok" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+    tone === "warn" ? "bg-warning/10 text-warning border-warning/30" :
+    tone === "ok" ? "bg-success/10 text-success border-success/30" :
     "bg-primary/10 text-primary border-primary/20";
 
   // Wrapper de section avec titre uniforme (vraie hiérarchie visuelle)
   const SectionHeader = ({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: { label: string; onClick: () => void } }) => (
-    <div className="flex items-end justify-between mb-4">
+    <div className="flex items-end justify-between mb-4 pb-3 border-b border-border">
       <div>
-        {eyebrow && <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70 mb-1">{eyebrow}</p>}
+        {eyebrow && <p className="text-[11px] uppercase tracking-[0.14em] font-semibold text-primary mb-1">{eyebrow}</p>}
         <h2 className="text-lg lg:text-xl font-semibold tracking-tight">{title}</h2>
       </div>
       {action && (
@@ -238,41 +250,44 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="p-6 lg:p-10 space-y-10 lg:space-y-12 max-w-[1600px] mx-auto animate-in fade-in duration-300">
-      {/* Premium hero header */}
-      <section className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6 lg:p-10">
-        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-10 w-72 h-72 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-16 h-16 rounded-2xl bg-background/80 backdrop-blur border border-border/60 flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+    <div className="p-5 lg:p-8 space-y-8 lg:space-y-10 max-w-[1600px] mx-auto animate-in fade-in duration-300">
+      {/* En-tête : repère de marque de la page */}
+      <section className="surface-brand relative overflow-hidden rounded-2xl p-6 lg:p-10 shadow-elevated">
+        <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div className="flex items-center gap-5 min-w-0">
+            <div className="w-16 h-16 rounded-xl bg-card flex items-center justify-center shrink-0 overflow-hidden ring-1 ring-primary-foreground/20">
               {branding.logo_url ? (
-                <img src={branding.logo_url} alt={branding.nom} className="w-full h-full object-cover" />
+                <img src={branding.logo_url} alt={branding.nom} className="w-full h-full object-contain" />
               ) : (
                 <Building2 className="w-7 h-7 text-primary" />
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-primary-foreground/65 font-semibold">
                 {branding.nom} · Centre de gouvernance
               </p>
-              <h1 className="text-2xl lg:text-4xl font-bold text-foreground tracking-tight mt-1 truncate">
+              <h1 className="font-display text-3xl lg:text-[2.75rem] lg:leading-[1.1] font-medium tracking-tight mt-2 truncate">
                 {greeting}{data.fullName ? `, ${data.fullName}` : ""}
               </h1>
-              <p className="text-muted-foreground mt-2 text-sm lg:text-base max-w-xl">
-                {insights[0]?.text || `Bienvenue sur ${displayName}.`}
+              <p className="text-primary-foreground/75 mt-2 text-sm lg:text-base max-w-xl">
+                {todayLabel} · {insights[0]?.text || `Bienvenue sur ${displayName}.`}
               </p>
             </div>
           </div>
           <div className="flex gap-2 shrink-0">
-            <Button variant="outline" size="sm" onClick={() => navigate("/calendar")} className="bg-background/60 backdrop-blur">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate("/calendar")}
+              className="border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground"
+            >
               <CalendarDays className="w-4 h-4 mr-2" />Calendrier
             </Button>
             {hasPermission("creer_session") && (
               <Button
                 size="sm"
                 onClick={() => navigate(isPresidentAudit && !isPCA ? "/audit-meetings" : "/sessions")}
-                className="shadow-md"
+                className="bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
               >
                 <Sparkles className="w-4 h-4 mr-2" />
                 {isPresidentAudit && !isPCA ? "Nouvelle réunion" : "Nouvelle session"}
@@ -288,7 +303,7 @@ export default function Dashboard() {
           <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0",
-                recording.status === "recording" ? "bg-destructive/15 text-destructive animate-pulse" : "bg-amber-100 text-amber-700")}>
+                recording.status === "recording" ? "bg-destructive/15 text-destructive animate-pulse" : "bg-warning/15 text-warning")}>
                 <Mic className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -318,25 +333,27 @@ export default function Dashboard() {
       {/* === SECTION : VUE D'ENSEMBLE === */}
       <section>
         <SectionHeader eyebrow="Vue d'ensemble" title="Indicateurs clés" />
-        <div className={cn("grid gap-4 grid-cols-1 sm:grid-cols-2", heroStats.length >= 5 ? "lg:grid-cols-5" : heroStats.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+        <div className={cn(
+          "grid gap-px overflow-hidden rounded-xl border border-border bg-border shadow-card grid-cols-1 sm:grid-cols-2",
+          heroStats.length >= 5 ? "lg:grid-cols-5" : heroStats.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+        )}>
           {heroStats.map((stat) => (
-            <Card
+            <button
               key={stat.label}
-              className="group cursor-pointer hover:shadow-xl hover:-translate-y-1 hover:border-primary/40 transition-all duration-300 relative overflow-hidden"
+              type="button"
               onClick={() => navigate(stat.path)}
+              className="group bg-card p-5 lg:p-6 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:last:odd:col-span-2 lg:last:odd:col-span-1"
             >
-              <CardContent className="p-5 lg:p-6">
-                <div className="flex items-start justify-between gap-2 mb-4">
-                  <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110", stat.bg, stat.color)}>
-                    <stat.icon className="w-5 h-5" />
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground/40 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                </div>
-                <p className="text-3xl lg:text-4xl font-bold leading-none tabular-nums tracking-tight">{stat.value}</p>
-                <p className="text-sm font-semibold mt-3">{stat.label}</p>
-                <p className="text-xs text-muted-foreground mt-1 truncate">{stat.sublabel}</p>
-              </CardContent>
-            </Card>
+              <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+                  <stat.icon className={cn("w-4 h-4", stat.color)} />
+                  {stat.label}
+                </span>
+                <ChevronRight className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+              </div>
+              <p className="mt-4 text-4xl font-semibold leading-none tabular-nums tracking-tight font-['Space_Grotesk']">{stat.value}</p>
+              <p className="text-xs text-muted-foreground mt-2 truncate">{stat.sublabel}</p>
+            </button>
           ))}
         </div>
       </section>
@@ -345,7 +362,7 @@ export default function Dashboard() {
       <section>
         <SectionHeader eyebrow="Assistance" title="Synthèse intelligente" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <Card className="lg:col-span-2 border-primary/20 bg-gradient-to-br from-primary/[0.03] to-transparent">
+          <Card className="lg:col-span-2 border-l-4 border-l-primary">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                 <Sparkles className="w-4 h-4 text-primary" />Recommandations IA
@@ -371,12 +388,12 @@ export default function Dashboard() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-                <Zap className="w-4 h-4 text-amber-600" />Actions urgentes
+                <Zap className="w-4 h-4 text-warning" />Actions urgentes
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {data.overdueActions === 0 && totalPendingPV === 0 && data.unreadConvocations === 0 ? (
-                <div className="flex items-center gap-2 text-emerald-600 py-2">
+                <div className="flex items-center gap-2 text-success py-2">
                   <CheckCircle2 className="w-5 h-5" /><p className="text-sm">Aucune action urgente</p>
                 </div>
               ) : (
@@ -388,14 +405,14 @@ export default function Dashboard() {
                     </button>
                   )}
                   {canSeePendingCA && data.pendingPVsCA > 0 && (
-                    <button onClick={() => navigate("/meetings")} className="flex w-full items-center justify-between text-sm px-3 py-2.5 rounded-md bg-amber-50 hover:bg-amber-100 transition-colors">
-                      <span className="text-amber-700 font-medium">{data.pendingPVsCA} PV CA à valider</span>
+                    <button onClick={() => navigate("/meetings")} className="flex w-full items-center justify-between text-sm px-3 py-2.5 rounded-md bg-warning/10 hover:bg-warning/15 transition-colors">
+                      <span className="text-warning font-medium">{data.pendingPVsCA} PV CA à valider</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
                   {canSeePendingAudit && data.pendingPVsAudit > 0 && (
-                    <button onClick={() => navigate("/audit-meetings")} className="flex w-full items-center justify-between text-sm px-3 py-2.5 rounded-md bg-amber-50 hover:bg-amber-100 transition-colors">
-                      <span className="text-amber-700 font-medium">{data.pendingPVsAudit} PV Audit à valider</span>
+                    <button onClick={() => navigate("/audit-meetings")} className="flex w-full items-center justify-between text-sm px-3 py-2.5 rounded-md bg-warning/10 hover:bg-warning/15 transition-colors">
+                      <span className="text-warning font-medium">{data.pendingPVsAudit} PV Audit à valider</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -420,7 +437,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />Taux de réalisation
+              <TrendingUp className="w-4 h-4 text-success" />Taux de réalisation
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -430,7 +447,7 @@ export default function Dashboard() {
             </div>
             <Progress value={executionRate} className="h-2" />
             <div className="flex justify-between text-xs text-muted-foreground pt-1">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-emerald-500" />{data.completedActions} OK</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-success" />{data.completedActions} OK</span>
               <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-primary" />{data.inProgressActions} en cours</span>
               <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-destructive" />{data.overdueActions} retard</span>
             </div>
@@ -485,15 +502,15 @@ export default function Dashboard() {
                   const d = new Date(s.session_date);
                   return (
                     <div key={s.id} className="flex items-center gap-3 py-3 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors group/row">
-                      <div className="w-14 h-14 rounded-xl bg-primary/10 text-primary flex flex-col items-center justify-center text-xs font-bold shrink-0 border border-primary/10">
+                      <div className="w-12 h-14 rounded-lg bg-muted text-foreground flex flex-col items-center justify-center text-xs font-bold shrink-0 border border-border">
                         <span className="text-base leading-none">{d.getDate()}</span>
-                        <span className="text-[10px] font-medium mt-0.5 uppercase">{d.toLocaleDateString("fr-FR", { month: "short" })}</span>
+                        <span className="text-[10px] font-semibold mt-1 uppercase text-primary">{d.toLocaleDateString("fr-FR", { month: "short" })}</span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="font-semibold text-sm truncate">{s.title}</h4>
-                          <Badge variant="outline" className="text-[10px] shrink-0">{s.status}</Badge>
-                          {isAudit && <Badge variant="secondary" className="text-[10px]">Audit</Badge>}
+                          <Badge variant="neutral" className="text-[10px] shrink-0">{SESSION_STATUS_LABELS[s.status] ?? s.status}</Badge>
+                          {isAudit && <Badge variant="info" className="text-[10px]">Audit</Badge>}
                         </div>
                         <p className="text-xs text-muted-foreground truncate mt-0.5">
                           {s.organs?.name} · {d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
@@ -520,7 +537,7 @@ export default function Dashboard() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-amber-600" />PV en attente
+                  <FileText className="w-4 h-4 text-warning" />PV en attente
                 </CardTitle>
                 <Badge variant="secondary">{totalPendingPV}</Badge>
               </div>
@@ -533,7 +550,7 @@ export default function Dashboard() {
                 }).slice(0, 5);
                 if (filtered.length === 0) {
                   return (
-                    <div className="flex flex-col items-center gap-2 py-8 text-emerald-600">
+                    <div className="flex flex-col items-center gap-2 py-8 text-success">
                       <CheckCircle2 className="w-8 h-8 opacity-60" />
                       <p className="text-sm">Tout est validé</p>
                     </div>
@@ -548,7 +565,7 @@ export default function Dashboard() {
                           className="w-full text-left py-2.5 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-semibold truncate">{m.sessions?.title || "Session"}</p>
-                            <Badge variant={m.pv_status === "en_attente_validation" ? "default" : "outline"} className="text-[10px] shrink-0">
+                            <Badge variant={m.pv_status === "en_attente_validation" ? "warning" : "neutral"} className="text-[10px] shrink-0">
                               {m.pv_status === "en_attente_validation" ? "À valider" : "Brouillon"}
                             </Badge>
                           </div>
@@ -605,7 +622,7 @@ export default function Dashboard() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <FolderOpen className="w-4 h-4 text-emerald-600" />Documents récents
+                  <FolderOpen className="w-4 h-4 text-success" />Documents récents
                 </CardTitle>
                 <Button variant="ghost" size="sm" onClick={() => navigate("/documents")}>Voir tout</Button>
               </div>
@@ -640,7 +657,7 @@ export default function Dashboard() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base flex items-center gap-2">
-                <Gavel className="w-4 h-4 text-amber-600" />Résolutions récentes
+                <Gavel className="w-4 h-4 text-warning" />Résolutions récentes
               </CardTitle>
               <Button variant="ghost" size="sm" onClick={() => navigate("/decisions")}>Voir tout</Button>
             </div>
@@ -658,11 +675,9 @@ export default function Dashboard() {
                     className="w-full text-left py-2.5 px-3 -mx-3 rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-mono text-xs text-muted-foreground">{d.numero_decision}</p>
-                      <Badge className={cn(
-                        d.statut === "adoptee" ? "bg-emerald-100 text-emerald-800" :
-                        d.statut === "rejetee" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800",
-                        "text-[10px]"
-                      )}>{d.statut}</Badge>
+                      <Badge variant={DECISION_STATUS[d.statut]?.variant ?? "neutral"} className="text-[10px]">
+                        {DECISION_STATUS[d.statut]?.label ?? d.statut}
+                      </Badge>
                     </div>
                     <p className="text-sm truncate mt-1">{d.texte}</p>
                   </button>
@@ -684,14 +699,14 @@ export default function Dashboard() {
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Target className="w-4 h-4 text-violet-600" />Échéances proches
+                  <Target className="w-4 h-4 text-primary" />Échéances proches
                 </CardTitle>
                 <Button variant="ghost" size="sm" onClick={() => navigate("/actions")}>Voir tout</Button>
               </div>
             </CardHeader>
             <CardContent>
               {data.nearDueActions.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 py-8 text-emerald-600">
+                <div className="flex flex-col items-center gap-2 py-8 text-success">
                   <CheckCircle2 className="w-8 h-8 opacity-60" /><p className="text-sm">Aucune échéance proche</p>
                 </div>
               ) : (

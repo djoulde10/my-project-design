@@ -20,7 +20,6 @@ import {
   Archive,
   LogOut,
   Shield,
-  ChevronRight,
   Gavel,
   Menu,
   Calendar,
@@ -123,7 +122,7 @@ function SidebarContent({ user, signOut, location, navigateTo, onNavigate, isSup
             if (visibleItems.length === 0) return null;
             return (
               <div key={section.label}>
-                <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
+                <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/45">
                   {section.label}
                 </p>
                 <div className="space-y-0.5">
@@ -151,16 +150,16 @@ function SidebarContent({ user, signOut, location, navigateTo, onNavigate, isSup
                           const prefetch = (window as any).__prefetchRouteData;
                           if (typeof prefetch === "function") prefetch(item.path);
                         }}
+                        aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-150",
+                          "relative flex items-center gap-3 px-3 py-2 rounded-md text-[13px] transition-colors duration-150",
                           isActive
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm"
-                            : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
+                            ? "bg-sidebar-foreground/10 text-sidebar-accent-foreground font-medium before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-sidebar-primary"
+                            : "text-sidebar-foreground/70 hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground"
                         )}
                       >
                         <item.icon className={cn("w-[18px] h-[18px] flex-shrink-0", isActive ? "text-sidebar-primary" : "")} />
                         <span className="flex-1">{item.label}</span>
-                        {isActive && <ChevronRight className="w-3 h-3 opacity-50" />}
                       </Link>
                     );
                   })}
@@ -176,9 +175,9 @@ function SidebarContent({ user, signOut, location, navigateTo, onNavigate, isSup
           <Link
             to="/admin"
             onClick={onNavigate}
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors font-medium"
+            className="flex items-center gap-3 px-3 py-2 rounded-md text-[13px] border border-sidebar-border text-sidebar-accent-foreground hover:bg-sidebar-accent/60 transition-colors font-medium"
           >
-            <Shield className="w-[18px] h-[18px]" />
+            <Shield className="w-[18px] h-[18px] text-sidebar-primary" />
             <span>Super Admin</span>
           </Link>
         </div>
@@ -191,8 +190,9 @@ function SidebarContent({ user, signOut, location, navigateTo, onNavigate, isSup
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[12px] font-medium text-sidebar-accent-foreground truncate">{user?.email}</p>
+            <p className="text-[11px] text-sidebar-foreground/50 leading-tight">Connecté</p>
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50" onClick={signOut}>
+          <Button variant="ghost" size="icon" aria-label="Se déconnecter" title="Se déconnecter" className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/50" onClick={signOut}>
             <LogOut className="w-4 h-4" />
           </Button>
         </div>
@@ -223,6 +223,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     navigate(path);
   };
 
+  const currentPage = navSections.flatMap((s) => s.items).find((i) => i.path === location.pathname);
+
   const brandingProps = {
     displayName,
     logoUrl: branding.logo_url,
@@ -250,16 +252,23 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="flex items-center justify-between px-4 lg:px-8 py-3 border-b bg-card/80 backdrop-blur-sm gap-3 shrink-0">
+        <header className="flex items-center px-4 lg:px-8 h-14 border-b bg-card/80 backdrop-blur-sm gap-4 shrink-0">
           {isMobile && (
             <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setMobileOpen(true)}>
               <Menu className="w-5 h-5" />
             </Button>
           )}
+          {currentPage && (
+            <p className="hidden lg:block shrink-0 text-sm font-semibold text-foreground font-['Space_Grotesk'] pr-4 border-r border-border">
+              {currentPage.label}
+            </p>
+          )}
           <div className="flex-1 min-w-0 max-w-xl">
             <GlobalSearch />
           </div>
-          <NotificationCenter />
+          <div className="ml-auto shrink-0">
+            <NotificationCenter />
+          </div>
         </header>
         <main className="flex-1 overflow-auto">
           {children}

@@ -34,11 +34,11 @@ interface Notification {
 
 const typeConfig: Record<string, { icon: any; color: string }> = {
   session_created: { icon: CalendarDays, color: "text-primary" },
-  document_added: { icon: FolderOpen, color: "text-amber-600" },
-  agenda_item_created: { icon: FileText, color: "text-violet-600" },
-  minute_created: { icon: BookOpen, color: "text-emerald-600" },
-  minute_updated: { icon: ClipboardCheck, color: "text-blue-600" },
-  minute_status_changed: { icon: Gavel, color: "text-orange-600" },
+  document_added: { icon: FolderOpen, color: "text-warning" },
+  agenda_item_created: { icon: FileText, color: "text-primary" },
+  minute_created: { icon: BookOpen, color: "text-success" },
+  minute_updated: { icon: ClipboardCheck, color: "text-info" },
+  minute_status_changed: { icon: Gavel, color: "text-warning" },
 };
 
 export default function NotificationBell() {

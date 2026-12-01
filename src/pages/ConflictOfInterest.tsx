@@ -15,8 +15,8 @@ import { showSuccess, showError } from "@/lib/toastHelpers";
 
 
 const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
-  active: { label: "Actif", color: "bg-amber-100 text-amber-800", icon: AlertTriangle },
-  resolved: { label: "Résolu", color: "bg-emerald-100 text-emerald-800", icon: CheckCircle2 },
+  active: { label: "Actif", color: "bg-warning/15 text-warning", icon: AlertTriangle },
+  resolved: { label: "Résolu", color: "bg-success/15 text-success", icon: CheckCircle2 },
   waived: { label: "Levé", color: "bg-muted text-muted-foreground", icon: XCircle },
 };
 

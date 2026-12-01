@@ -25,12 +25,12 @@ export default function FloatingRecordingWidget() {
     <div className="fixed bottom-6 left-6 z-[60] w-[320px] max-w-[calc(100vw-3rem)] bg-card border rounded-2xl shadow-2xl overflow-hidden">
       <div className={cn(
         "px-4 py-2 flex items-center justify-between text-xs font-medium",
-        isPaused ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-destructive/15 text-destructive"
+        isPaused ? "bg-warning/15 text-warning" : "bg-destructive/15 text-destructive"
       )}>
         <div className="flex items-center gap-2">
           <span className={cn(
             "w-2 h-2 rounded-full",
-            isPaused ? "bg-amber-500" : "bg-destructive animate-pulse"
+            isPaused ? "bg-warning" : "bg-destructive animate-pulse"
           )} />
           {isPaused ? "Écoute en pause" : "Écoute IA en cours"}
         </div>

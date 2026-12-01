@@ -27,8 +27,8 @@ const RichTextEditor = lazy(() => import("@/components/RichTextEditor"));
 const statusColors: Record<string, string> = {
   brouillon: "bg-muted text-muted-foreground",
   validee: "bg-primary/10 text-primary",
-  tenue: "bg-amber-100 text-amber-800",
-  cloturee: "bg-emerald-100 text-emerald-800",
+  tenue: "bg-warning/15 text-warning",
+  cloturee: "bg-success/15 text-success",
   archivee: "bg-muted text-muted-foreground",
 };
 const statusLabels: Record<string, string> = {
@@ -655,7 +655,7 @@ export default function AuditMeetings() {
                       <TableCell>
                         <div className="flex items-center gap-1">
                           <Badge className={statusColors[s.status] ?? ""}>{statusLabels[s.status] ?? s.status}</Badge>
-                          {s.is_published && <Badge className="bg-emerald-100 text-emerald-800 text-[10px]">Publiée</Badge>}
+                          {s.is_published && <Badge className="bg-success/15 text-success text-[10px]">Publiée</Badge>}
                         </div>
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
@@ -666,7 +666,7 @@ export default function AuditMeetings() {
                             </Button>
                           )}
                           {isSecretariat && s.status === "validee" && !s.is_published && (
-                            <Button size="sm" variant="outline" onClick={() => handlePublish(s.id)} className="gap-1 text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+                            <Button size="sm" variant="outline" onClick={() => handlePublish(s.id)} className="gap-1 text-success border-success/30 hover:bg-success/10">
                               <Send className="w-3.5 h-3.5" />Publier
                             </Button>
                           )}
@@ -705,7 +705,7 @@ export default function AuditMeetings() {
                             <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
                               <FileText className="w-4 h-4" />
                               Procès-verbal
-                              <Badge className={sessionDetails[s.id].minute.is_published ? "bg-emerald-100 text-emerald-800 text-[10px]" : "bg-muted text-muted-foreground text-[10px]"}>
+                              <Badge className={sessionDetails[s.id].minute.is_published ? "bg-success/15 text-success text-[10px]" : "bg-muted text-muted-foreground text-[10px]"}>
                                 {sessionDetails[s.id].minute.is_published ? "Publié" : sessionDetails[s.id].minute.pv_status === "valide" ? "Validé" : "Brouillon"}
                               </Badge>
                             </h4>

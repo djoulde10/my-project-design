@@ -50,13 +50,13 @@ const categoryConfig: Record<
   SearchCategory,
   { label: string; icon: typeof Mic; color: string }
 > = {
-  meetings: { label: "Réunions", icon: Mic, color: "text-violet-600" },
-  minutes: { label: "Procès-verbaux", icon: ClipboardCheck, color: "text-emerald-600" },
-  documents: { label: "Documents", icon: FolderOpen, color: "text-amber-600" },
-  agenda_items: { label: "Ordres du jour", icon: FileText, color: "text-sky-600" },
-  decisions: { label: "Résolutions", icon: Gavel, color: "text-rose-600" },
+  meetings: { label: "Réunions", icon: Mic, color: "text-primary" },
+  minutes: { label: "Procès-verbaux", icon: ClipboardCheck, color: "text-success" },
+  documents: { label: "Documents", icon: FolderOpen, color: "text-warning" },
+  agenda_items: { label: "Ordres du jour", icon: FileText, color: "text-info" },
+  decisions: { label: "Résolutions", icon: Gavel, color: "text-destructive" },
   actions: { label: "Actions", icon: ListTodo, color: "text-primary" },
-  members: { label: "Membres", icon: Users, color: "text-teal-600" },
+  members: { label: "Membres", icon: Users, color: "text-success" },
 };
 
 const allCategories = Object.keys(categoryConfig) as SearchCategory[];

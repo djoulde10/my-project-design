@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { ArrowUpDown, ArrowUp, ArrowDown, Search, Settings2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
+import { ArrowUpDown, ArrowUp, ArrowDown, Search, Settings2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -379,8 +379,13 @@ export function DataTable<T>({
               ))
             ) : pagedData.length === 0 ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={visibleColumns.length} className="h-32 text-center text-sm text-muted-foreground">
-                  {emptyMessage}
+                <TableCell colSpan={visibleColumns.length} className="h-44 text-center">
+                  <div className="flex flex-col items-center gap-3 text-muted-foreground">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-border bg-muted/50">
+                      <Inbox className="h-5 w-5" />
+                    </span>
+                    <p className="text-sm">{emptyMessage}</p>
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (

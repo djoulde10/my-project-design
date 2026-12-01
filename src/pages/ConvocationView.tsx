@@ -101,7 +101,7 @@ export default function ConvocationView() {
       <div className="max-w-4xl mx-auto">
         <div className="mb-4 flex items-center justify-between print:hidden">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CheckCircle className="w-4 h-4 text-green-600" />
+            <CheckCircle className="w-4 h-4 text-success" />
             {alreadyViewed ? "Convocation déjà consultée" : "Marquée comme consultée"}
           </div>
           <Button variant="outline" size="sm" onClick={() => window.print()}>

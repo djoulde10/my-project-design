@@ -28,10 +28,10 @@ interface Endpoint {
 }
 
 const methodColors: Record<string, string> = {
-  GET: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
-  POST: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30",
-  PUT: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
-  DELETE: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
+  GET: "bg-success/15 text-success border-success/30",
+  POST: "bg-info/15 text-info border-info/30",
+  PUT: "bg-warning/15 text-warning border-warning/30",
+  DELETE: "bg-destructive/15 text-destructive border-destructive/30",
 };
 
 const endpoints: Record<string, Endpoint[]> = {
@@ -405,8 +405,8 @@ export default function ApiDocs() {
             <div>
               <h3 className="text-sm font-semibold mb-1">Codes HTTP</h3>
               <div className="grid grid-cols-2 gap-1.5 text-sm">
-                <div className="flex items-center gap-2"><Badge className="bg-emerald-500/15 text-emerald-700 border-emerald-500/30">200</Badge><span>Succès</span></div>
-                <div className="flex items-center gap-2"><Badge className="bg-blue-500/15 text-blue-700 border-blue-500/30">201</Badge><span>Créé</span></div>
+                <div className="flex items-center gap-2"><Badge className="bg-success/15 text-success border-success/30">200</Badge><span>Succès</span></div>
+                <div className="flex items-center gap-2"><Badge className="bg-info/15 text-info border-info/30">201</Badge><span>Créé</span></div>
                 <div className="flex items-center gap-2"><Badge variant="destructive">401</Badge><span>Non autorisé</span></div>
                 <div className="flex items-center gap-2"><Badge variant="destructive">403</Badge><span>Interdit</span></div>
                 <div className="flex items-center gap-2"><Badge variant="destructive">404</Badge><span>Introuvable</span></div>

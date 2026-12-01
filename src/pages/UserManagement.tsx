@@ -135,7 +135,7 @@ export default function UserManagement() {
       render: (p) => (
         <div className="flex items-center justify-end gap-1">
           <Button variant="ghost" size="icon" title={p.statut === "actif" ? "Suspendre" : "Activer"} onClick={(e) => { e.stopPropagation(); handleToggleStatus(p.id, p.statut); }}>
-            {p.statut === "actif" ? <Ban className="w-4 h-4 text-destructive" /> : <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+            {p.statut === "actif" ? <Ban className="w-4 h-4 text-destructive" /> : <CheckCircle2 className="w-4 h-4 text-success" />}
           </Button>
           <Button variant="ghost" size="icon" title="Associer à un membre" onClick={(e) => { e.stopPropagation(); setLinkDialog({ profileId: p.id, userId: p.id }); }}>
             <Link className="w-4 h-4" />

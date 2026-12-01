@@ -185,7 +185,7 @@ export default function Approvals() {
                       <TableCell className="text-right">
                         {req.status === "pending" && (
                           <div className="flex gap-1 justify-end">
-                            <Button size="sm" variant="outline" className="text-emerald-600 hover:bg-emerald-50"
+                            <Button size="sm" variant="outline" className="text-success hover:bg-success/10"
                               onClick={() => { setReviewDialog({ request: req, action: "approved" }); setComment(""); }}>
                               <CheckCircle2 className="h-4 w-4" />
                             </Button>

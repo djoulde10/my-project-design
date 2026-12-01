@@ -64,7 +64,7 @@ export const NotificationItem = memo(function NotificationItem({
         "hover:bg-muted/60",
         !n.is_read && "bg-primary/[0.03]",
         priority === "critical" && !n.is_read && "border-l-2 border-l-destructive",
-        priority === "important" && !n.is_read && "border-l-2 border-l-amber-500",
+        priority === "important" && !n.is_read && "border-l-2 border-l-warning",
         priority === "info" && !n.is_read && "border-l-2 border-l-primary/40",
         n.is_read && "border-l-2 border-l-transparent"
       )}

@@ -23,9 +23,9 @@ import PageSkeleton from "@/components/PageSkeleton";
 
 const statutLabels: Record<string, string> = { adoptee: "Adoptée", rejetee: "Rejetée", ajournee: "Ajournée" };
 const statutColors: Record<string, string> = {
-  adoptee: "bg-emerald-100 text-emerald-800",
-  rejetee: "bg-red-100 text-red-800",
-  ajournee: "bg-amber-100 text-amber-800",
+  adoptee: "bg-success/15 text-success",
+  rejetee: "bg-destructive/15 text-destructive",
+  ajournee: "bg-warning/15 text-warning",
 };
 const voteLabels: Record<string, string> = { unanimite: "Unanimité", majorite: "Majorité", abstention: "Abstention" };
 

@@ -23,7 +23,7 @@ const pvStatusLabels: Record<string, string> = {
 
 const pvStatusColors: Record<string, string> = {
   brouillon: "bg-muted text-muted-foreground",
-  en_attente_validation: "bg-amber-100 text-amber-800",
+  en_attente_validation: "bg-warning/15 text-warning",
   valide: "bg-primary/10 text-primary",
 };
 
@@ -129,7 +129,7 @@ export default function Minutes() {
                         <Badge className={pvStatusColors[m.pv_status] ?? "bg-muted text-muted-foreground"}>
                           {pvStatusLabels[m.pv_status] ?? m.pv_status ?? "Brouillon"}
                         </Badge>
-                        {m.is_published && <Badge className="bg-emerald-100 text-emerald-800 text-[10px]">Publié</Badge>}
+                        {m.is_published && <Badge className="bg-success/15 text-success text-[10px]">Publié</Badge>}
                       </div>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{new Date(m.created_at).toLocaleDateString("fr-FR")}</TableCell>
@@ -141,7 +141,7 @@ export default function Minutes() {
                           </Button>
                         )}
                         {isSecretariat && m.pv_status === "brouillon" && (
-                          <Button size="sm" variant="outline" onClick={() => handleSendForValidation(m.id)} className="gap-1 text-amber-700 border-amber-300 hover:bg-amber-50">
+                          <Button size="sm" variant="outline" onClick={() => handleSendForValidation(m.id)} className="gap-1 text-warning border-warning/30 hover:bg-warning/10">
                             <Send className="w-3.5 h-3.5" />Envoyer
                           </Button>
                         )}
@@ -152,7 +152,7 @@ export default function Minutes() {
                           </Button>
                         )}
                         {isSecretariat && m.pv_status === "valide" && !m.is_published && (
-                          <Button size="sm" variant="outline" onClick={() => handlePublish(m.id)} className="gap-1 text-emerald-700 border-emerald-300 hover:bg-emerald-50">
+                          <Button size="sm" variant="outline" onClick={() => handlePublish(m.id)} className="gap-1 text-success border-success/30 hover:bg-success/10">
                             <Send className="w-3.5 h-3.5" />Publier
                           </Button>
                         )}

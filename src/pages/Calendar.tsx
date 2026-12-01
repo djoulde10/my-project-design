@@ -13,9 +13,9 @@ const MONTHS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet"
 
 const statusColors: Record<string, string> = {
   brouillon: "bg-muted text-muted-foreground",
-  validee: "bg-blue-100 text-blue-800",
-  tenue: "bg-emerald-100 text-emerald-800",
-  cloturee: "bg-violet-100 text-violet-800",
+  validee: "bg-info/15 text-info",
+  tenue: "bg-success/15 text-success",
+  cloturee: "bg-primary/15 text-primary",
   archivee: "bg-muted text-muted-foreground",
 };
 
