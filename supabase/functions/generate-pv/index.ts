@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type {} from "../_shared/ai-gateway/models.d.ts";
-import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway";
+import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -171,16 +171,42 @@ ${styleRules}
 ${modeInstructions}`;
     }
 
-    const stream = await streamChatCompletion({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: JSON.stringify({ meetingTitle, meetingDate, transcription, referenceTemplate: templateContent || null }) },
-      ],
-    });
+    const aiTarget = resolveAiTarget((name) => Deno.env.get(name), "google/gemini-2.5-flash");
+    if (!aiTarget) throw new Error("AI provider is not configured");
+    const userContent = JSON.stringify({ meetingTitle, meetingDate, transcription, referenceTemplate: templateContent || null });
+
     let generatedPV = "";
-    for await (const event of stream) {
-      if ("choices" in event) generatedPV += event.choices[0]?.delta.content || "";
+    if (aiTarget.mode === "own") {
+      // Self-hosted: the operator's own OpenAI-compatible provider.
+      const upstream = await fetch(aiTarget.url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${aiTarget.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: aiTarget.model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userContent },
+          ],
+        }),
+      });
+      if (!upstream.ok) {
+        console.error("generate-pv provider error:", upstream.status);
+        throw { httpStatus: upstream.status };
+      }
+      const completion = await upstream.json();
+      generatedPV = completion.choices?.[0]?.message?.content || "";
+    } else {
+      const { streamChatCompletion } = await import("npm:@lovable.dev/ai-gateway");
+      const stream = await streamChatCompletion({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userContent },
+        ],
+      });
+      for await (const event of stream) {
+        if ("choices" in event) generatedPV += event.choices[0]?.delta.content || "";
+      }
     }
 
     // Clean up any markdown artifacts that might slip through
@@ -193,10 +219,11 @@ ${modeInstructions}`;
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    if (e instanceof GatewayError) {
-      const status = e.httpStatus === 429 ? 429 : e.httpStatus === 402 ? 402 : 500;
-      const error = status === 429 ? "Trop de requêtes. Veuillez réessayer plus tard." : status === 402 ? "Crédits IA insuffisants." : "Erreur du service IA";
-      return new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const status = upstreamStatus(e);
+    if (status !== null) {
+      const mapped = status === 429 ? 429 : status === 402 ? 402 : 500;
+      const error = mapped === 429 ? "Trop de requêtes. Veuillez réessayer plus tard." : mapped === 402 ? "Crédits IA insuffisants." : "Erreur du service IA";
+      return new Response(JSON.stringify({ error }), { status: mapped, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     console.error("generate-pv error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {

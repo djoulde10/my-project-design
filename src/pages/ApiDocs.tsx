@@ -8,7 +8,7 @@ import { BookOpen, Play, Copy, ChevronDown, ChevronRight, Key, ArrowLeft, Shield
 import { Link } from "react-router-dom";
 import { showSuccess } from "@/lib/toastHelpers";
 
-const API_BASE = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/public-api/v1`;
+const API_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-api/v1`;
 
 interface Param {
   name: string;
@@ -231,7 +231,7 @@ function EndpointCard({ ep }: { ep: Endpoint }) {
     if (!apiKey) return;
     setLoading(true);
     try {
-      const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/public-api` + ep.path.replace("/:id", "");
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/public-api` + ep.path.replace("/:id", "");
       const res = await fetch(url, {
         method: ep.method === "DELETE" ? "GET" : ep.method === "PUT" ? "GET" : ep.method === "POST" ? "GET" : "GET",
         headers: { "Authorization": `Bearer ${apiKey}` },

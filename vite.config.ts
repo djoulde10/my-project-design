@@ -1,10 +1,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+
+// The Lovable editor tagger is optional: outside Lovable the package can be
+// removed and the build keeps working.
+async function loadComponentTagger() {
+  try {
+    const { componentTagger } = await import("lovable-tagger");
+    return componentTagger();
+  } catch {
+    return null;
+  }
+}
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(async ({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
@@ -18,7 +28,7 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "@radix-ui/react-tooltip"],
   },
-  plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [react(), mode === "development" && (await loadComponentTagger())].filter(Boolean),
   build: {
     target: "es2020",
     cssCodeSplit: true,

@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { validateChatMessages } from "../_shared/securityInputs.ts";
 import type {} from "../_shared/ai-gateway/models.d.ts";
-import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway";
+import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -246,16 +246,39 @@ OBJECTIF FINAL
 Tu agis comme un assistant professionnel, un guide intelligent et un expert du SaaS.
 Ton objectif est de rendre l'utilisateur autonome et efficace dans son utilisation de la plateforme.`;
 
+    const aiTarget = resolveAiTarget((name) => Deno.env.get(name), "google/gemini-3-flash-preview");
+    if (!aiTarget) throw new Error("AI provider is not configured");
+
+    if (aiTarget.mode === "own") {
+      // Self-hosted: the operator's own OpenAI-compatible provider, streamed as-is.
+      const upstream = await fetch(aiTarget.url, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${aiTarget.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: aiTarget.model,
+          stream: true,
+          messages: [{ role: "system", content: systemPrompt }, ...safeMessages],
+        }),
+      });
+      if (!upstream.ok || !upstream.body) {
+        console.error("ai-assistant provider error:", upstream.status);
+        throw { httpStatus: upstream.status };
+      }
+      return new Response(upstream.body, { headers: { ...corsHeaders, "Content-Type": "text/event-stream" } });
+    }
+
+    const { streamChatCompletion } = await import("npm:@lovable.dev/ai-gateway");
     const stream = await streamChatCompletion({
       model: "google/gemini-3-flash-preview",
       messages: [{ role: "system", content: systemPrompt }, ...safeMessages],
     });
     return stream.toResponse({ headers: { ...corsHeaders, "Content-Type": "text/event-stream" } });
   } catch (e) {
-    if (e instanceof GatewayError) {
-      const status = e.httpStatus === 429 ? 429 : e.httpStatus === 402 ? 402 : 500;
-      const error = status === 429 ? "Trop de requêtes. Veuillez réessayer dans quelques instants." : status === 402 ? "Crédits IA insuffisants." : "Erreur du service IA";
-      return new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const status = upstreamStatus(e);
+    if (status !== null) {
+      const mapped = status === 429 ? 429 : status === 402 ? 402 : 500;
+      const error = mapped === 429 ? "Trop de requêtes. Veuillez réessayer dans quelques instants." : mapped === 402 ? "Crédits IA insuffisants." : "Erreur du service IA";
+      return new Response(JSON.stringify({ error }), { status: mapped, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
     console.error("ai-assistant error:", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {

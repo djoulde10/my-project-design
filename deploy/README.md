@@ -1,0 +1,120 @@
+# Héberger GovBoard sans Lovable
+
+Ce dossier contient tout ce qu'il faut pour faire tourner la plateforme sur
+votre propre infrastructure. Le code de l'application n'a plus besoin d'être
+modifié : tout se règle par des variables de configuration.
+
+## Ce que l'application attend
+
+| Élément | Rôle | Remplaçant hors Lovable |
+| --- | --- | --- |
+| Base PostgreSQL + comptes + fichiers + temps réel | Données, connexion, documents, mises à jour en direct | Projet Supabase (supabase.com) ou Supabase auto-hébergé (Docker) |
+| Fonctions serveur (`supabase/functions/`) | IA, convocations, e-mails, API publique | Edge Functions du même projet Supabase |
+| IA | Assistant, génération et analyse de PV, convocations | Votre clé d'un fournisseur compatible OpenAI (`AI_API_KEY`) |
+| E-mails | Convocations | Votre compte Resend (`RESEND_API_KEY`) |
+| Voix | Transcription et lecture des PV | Votre compte ElevenLabs (`ELEVENLABS_API_KEY`) |
+| Application web | Interface | N'importe quel hébergement de fichiers statiques (`deploy/Dockerfile`) |
+
+**PostgreSQL ou MySQL ?** La plateforme repose sur des fonctions propres à
+PostgreSQL (règles d'accès par ligne, déclencheurs de validation des PV,
+temps réel). Avec PostgreSQL + Supabase, rien n'est à réécrire. MySQL
+imposerait de réécrire l'accès aux données, la sécurité et la connexion.
+
+## Étapes
+
+### 1. Récupérer vos données depuis Lovable
+
+1. **Base et comptes** : Plus → Base de données → Gérer → Paramètres →
+   Exporter les données. L'export contient la structure, les données et les
+   comptes avec leurs mots de passe chiffrés (les utilisateurs gardent leur
+   mot de passe). Un export par 24 h.
+2. **Fichiers** : Plus → Stockage, télécharger le contenu de
+   `company-logos`, `session-documents`, `pv-templates` et `meeting-audio`.
+   Ils ne sont pas dans l'export de la base.
+3. **Code** : connecter le projet à GitHub (Paramètres du projet → Git) ou
+   télécharger le code.
+
+### 2. Créer le nouvel environnement
+
+Créez un projet Supabase (hébergé ou auto-hébergé avec le dossier `docker/`
+officiel du dépôt `supabase/supabase`), puis installez l'outil en ligne de
+commande `supabase`.
+
+```bash
+supabase link --project-ref <reference_du_nouveau_projet>
+```
+
+### 3. Installer la base
+
+Deux possibilités, à ne pas cumuler :
+
+- **Avec vos données** : restaurer l'export de l'étape 1 dans la nouvelle
+  base en suivant les instructions fournies avec l'export.
+- **Base vide** : rejouer les 78 migrations du projet.
+
+  ```bash
+  supabase db push
+  # ou, pour un seul fichier SQL : bash deploy/build-schema.sh
+  ```
+
+Renvoyez ensuite les fichiers téléchargés dans les quatre espaces de
+stockage du même nom, en conservant les chemins (`<id_organisation>/...`).
+
+### 4. Publier les fonctions serveur
+
+```bash
+cp deploy/.env.example deploy/functions.env   # garder la partie 2, remplir les valeurs
+supabase secrets set --env-file deploy/functions.env
+supabase functions deploy
+```
+
+`supabase/config.toml` contient encore la référence du projet actuel :
+`supabase link` la remplace par la vôtre.
+
+### 5. Publier l'application web
+
+```bash
+docker build -f deploy/Dockerfile \
+  --build-arg VITE_SUPABASE_URL=https://api.votre-domaine.com \
+  --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=<cle_publique> \
+  --build-arg VITE_SUPABASE_PROJECT_ID=<reference> \
+  -t govboard-web .
+docker run -d -p 80:80 govboard-web
+```
+
+Sans Docker : renseigner les trois variables `VITE_…` dans `.env`, lancer
+`npm ci && npm run build`, puis servir le dossier `dist/` en renvoyant toute
+adresse inconnue vers `index.html` (voir `deploy/nginx.conf`).
+
+### 6. Réglages à refaire à la main
+
+Ils ne sont ni dans le code ni dans l'export :
+
+- Connexion : adresse du site et adresses de redirection autorisées, envoi
+  des e-mails de connexion (SMTP), connexion Google si vous l'utilisez.
+- Resend : vérifier votre nom de domaine pour envoyer à tous les
+  destinataires (`EMAIL_FROM`).
+- Nom de domaine et certificat HTTPS.
+
+### 7. Nettoyage facultatif
+
+Une fois hors Lovable, ces éléments ne servent plus et peuvent être retirés
+sans autre modification :
+
+```bash
+npm uninstall lovable-tagger @lovable.dev/ai-gateway
+rm -rf supabase/functions/_shared/ai-gateway
+```
+
+Retirez aussi la ligne `import type {} from "../_shared/ai-gateway/models.d.ts";`
+dans `ai-assistant` et `generate-pv`, ainsi que la branche « lovable » de ces
+deux fonctions. `src/integrations/supabase/previewAuthStorage.ts` ne s'active
+que dans l'aperçu Lovable et reste inoffensif ailleurs.
+
+## Vérifications après bascule
+
+1. Connexion avec un compte existant.
+2. Ouverture d'un document et d'un PV.
+3. Question à l'assistant IA et génération d'un PV.
+4. Envoi d'une convocation et ouverture du lien reçu.
+5. Validation d'un PV dans une fenêtre, mise à jour visible dans une autre.

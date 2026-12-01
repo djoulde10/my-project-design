@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolveAiTarget } from "../_shared/providers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,8 +29,8 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "minuteId and pvContent are required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
+    const aiTarget = resolveAiTarget((name) => Deno.env.get(name), "google/gemini-3-flash-preview");
+    if (!aiTarget) throw new Error("AI provider is not configured");
 
     // Fetch previous meetings context for agenda suggestions
     let previousContext = "";
@@ -70,14 +71,14 @@ Règles :
 - Les suggestions d'ordre du jour doivent se baser sur les actions non terminées, les résolutions nécessitant un suivi et les sujets récurrents
 - Toutes les extractions sont des SUGGESTIONS qui devront être validées par un humain${previousContext}`;
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    const response = await fetch(aiTarget.url, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        Authorization: `Bearer ${aiTarget.apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: aiTarget.model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: `Analyse ce procès-verbal et extrais les informations structurées :\n\n${pvContent}` },

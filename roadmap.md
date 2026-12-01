@@ -10,3 +10,13 @@
 - [x] Sécuriser les messages IA, les modèles et les exports.
 - [x] Vérifier les règles des fichiers et supprimer les liens persistants concernés.
 - [x] Tester les protections et actualiser uniquement les 24 résultats sélectionnés.
+
+# Autonomie hors Lovable
+
+- [x] Faire fonctionner l'IA, les e-mails et les liens avec des clés et une adresse propres.
+- [x] Retirer les adresses liées à Lovable de l'application et rendre l'outil d'édition facultatif.
+- [x] Fournir le kit d'hébergement et le guide (dossier deploy).
+- [ ] Exporter la base, télécharger les fichiers et sauvegarder le code — à faire par le propriétaire depuis Lovable.
+- [ ] Choisir l'hébergeur, le fournisseur d'IA et fournir les clés — attend la décision du propriétaire.
+- [ ] Bascule finale et vérifications sur le nouvel environnement.
+

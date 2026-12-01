@@ -1,11 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { resolveAppUrl, resolveEmailTarget } from "../_shared/providers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 
 // Escape untrusted values before interpolating into email HTML.
 function escHtml(s: unknown): string {
@@ -28,16 +28,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    const emailTarget = resolveEmailTarget((name) => Deno.env.get(name));
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const APP_URL = (Deno.env.get("APP_URL") ?? Deno.env.get("PUBLIC_APP_URL") ?? "https://grigraboard.lovable.app")
-      .trim()
-      .replace(/\/+$/, "");
+    const APP_URL = resolveAppUrl((name) => Deno.env.get(name));
 
-    if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
+    if (!emailTarget) {
       return new Response(JSON.stringify({ error: "Email service not configured" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -200,15 +197,11 @@ Deno.serve(async (req) => {
 </body></html>`;
 
       try {
-        const resp = await fetch(`${GATEWAY_URL}/emails`, {
+        const resp = await fetch(emailTarget.url, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "X-Connection-Api-Key": RESEND_API_KEY,
-          },
+          headers: emailTarget.headers,
           body: JSON.stringify({
-            from: "GovBoard <onboarding@resend.dev>",
+            from: emailTarget.from,
             to: [conv.email],
             subject,
             html,

@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Self-hosting kit
+deploy/schema.sql
+deploy/functions.env

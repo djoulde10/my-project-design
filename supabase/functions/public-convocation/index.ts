@@ -1,3 +1,4 @@
+import { resolveAppUrl } from "../_shared/providers.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -10,9 +11,7 @@ const pageHeaders = {
   "x-robots-tag": "noindex, nofollow",
 };
 
-const APP_URL = (Deno.env.get("APP_URL") ?? Deno.env.get("PUBLIC_APP_URL") ?? "https://grigraboard.lovable.app")
-  .trim()
-  .replace(/\/+$/, "");
+const APP_URL = resolveAppUrl((name) => Deno.env.get(name));
 
 function escapeHtml(value: string | null | undefined) {
   return (value ?? "")
