@@ -87,6 +87,8 @@ export default function Meetings() {
 
   // AI PV preview editor (before saving)
   const [pendingPV, setPendingPV] = useState<{ content: string; sessionId: string; title: string } | null>(null);
+  const [pendingSegments, setPendingSegments] = useState<{ speaker: string; timecode: string; text: string }[]>([]);
+  const [showTranscript, setShowTranscript] = useState(false);
   const [pendingPVContent, setPendingPVContent] = useState("");
 
   // PV creation dialog (manual)
@@ -149,6 +151,7 @@ export default function Meetings() {
       sessionId: newSessionId || undefined,
       templateId: selectedTemplateId || undefined,
       mode: pvMode,
+      language: transcriptionLang === "eng" ? "en" : "fr",
     });
   };
 
@@ -165,7 +168,12 @@ export default function Meetings() {
   };
 
   // ========== GENERATE PV → SHOW IN EDITOR ==========
-  const generateAndPreview = async (transcription: string, title: string, sessionId: string) => {
+  const generateAndPreview = async (
+    transcription: string,
+    title: string,
+    sessionId: string,
+    segments: { speaker: string; timecode: string; text: string }[] = [],
+  ) => {
     setGenerating(true);
     try {
       let templateContent = "";
@@ -180,6 +188,7 @@ export default function Meetings() {
           meetingDate: new Date().toLocaleDateString("fr-FR"),
           templateContent,
           mode: pvMode,
+          sessionId: sessionId || undefined,
           orgName: branding.platform_name || branding.nom,
           orgLogoUrl: branding.logo_url,
           orgColor: branding.couleur_principale,
@@ -190,6 +199,8 @@ export default function Meetings() {
       // Show in editor for review
       setPendingPV({ content: generatedPV, sessionId, title });
       setPendingPVContent(generatedPV);
+      setPendingSegments(segments);
+      setShowTranscript(false);
       showSuccess("pv_generated");
     } catch (e: any) {
       showError(e, "Impossible de générer le procès-verbal");
@@ -228,7 +239,9 @@ export default function Meetings() {
     }
     setCreateOpen(false);
 
-    const fileName = `${companyId}/${Date.now()}_${newTitle.replace(/\s+/g, "_")}.${uploadedFile.name.split(".").pop()}`;
+    const safeTitle = newTitle.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "reunion";
+    const extension = (uploadedFile.name.split(".").pop() || "mp3").replace(/[^A-Za-z0-9]/g, "").slice(0, 8) || "mp3";
+    const fileName = `${companyId}/${Date.now()}_${safeTitle}.${extension}`;
     const { error: uploadError } = await supabase.storage.from("meeting-audio").upload(fileName, uploadedFile);
     if (uploadError) {
       showError(uploadError, "Impossible de téléverser le fichier audio");
@@ -238,9 +251,7 @@ export default function Meetings() {
     showInfo("Transcription en cours…");
     setUploadTranscribing(true);
     try {
-      const formData = new FormData();
-      formData.append("audio", uploadedFile, fileName);
-      formData.append("language_code", transcriptionLang);
+      // The recording is already stored: the server reads it from there, so long meetings are not re-sent.
       const { data: { session: _authSession } } = await supabase.auth.getSession();
       const _accessToken = _authSession?.access_token;
       if (!_accessToken) { throw new Error("Vous devez être connecté."); }
@@ -251,19 +262,22 @@ export default function Meetings() {
           headers: {
             apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
             Authorization: `Bearer ${_accessToken}`,
+            "Content-Type": "application/json",
           },
-          body: formData,
+          body: JSON.stringify({ path: fileName, language_code: transcriptionLang, session_id: newSessionId || null }),
         }
       );
       if (!tRes.ok) {
-        const err = await tRes.json();
-        throw new Error(err.error || "Transcription failed");
+        const err = await tRes.json().catch(() => ({}));
+        throw new Error(typeof err.error === "string" ? err.error : "La transcription a échoué");
       }
       const transcriptionData = await tRes.json();
-      const transcriptionText = transcriptionData.text || "";
+      // Speaker-by-speaker text for the minutes; plain text when no voice could be separated.
+      const transcriptionText = transcriptionData.dialogue || transcriptionData.text || "";
+      if (!transcriptionText.trim()) throw new Error("Aucune parole n'a été détectée dans ce fichier.");
       setUploadTranscribing(false);
       showInfo("Transcription terminée", "Génération du PV en cours…");
-      await generateAndPreview(transcriptionText, newTitle, newSessionId);
+      await generateAndPreview(transcriptionText, newTitle, newSessionId, transcriptionData.segments ?? []);
     } catch (e: any) {
       showError(e, "Impossible de transcrire le fichier audio");
     } finally {
@@ -587,6 +601,40 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             <RichTextEditor content={pendingPVContent} onChange={setPendingPVContent} minHeight="500px" />
           </CardContent>
         </Card>
+
+        {pendingSegments.length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Mic className="w-4 h-4" />
+                  Transcription détaillée
+                  <Badge variant="neutral">{new Set(pendingSegments.map((s) => s.speaker)).size} voix</Badge>
+                </CardTitle>
+                <Button variant="outline" size="sm" onClick={() => setShowTranscript((v) => !v)}>
+                  {showTranscript ? "Masquer" : "Afficher"}
+                </Button>
+              </div>
+            </CardHeader>
+            {showTranscript && (
+              <CardContent>
+                <ScrollArea className="h-[360px] rounded-md border bg-muted/30">
+                  <ol className="divide-y">
+                    {pendingSegments.map((s, i) => (
+                      <li key={i} className="flex flex-col gap-1 p-3 text-sm sm:flex-row sm:gap-3">
+                        <span className="shrink-0 whitespace-nowrap font-medium sm:w-44">
+                          <span className="mr-2 tabular-nums text-muted-foreground">{s.timecode}</span>
+                          {s.speaker}
+                        </span>
+                        <span className="min-w-0">{s.text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </ScrollArea>
+              </CardContent>
+            )}
+          </Card>
+        )}
 
         {/* AI Analysis in preview - only if session is set */}
         {pendingPV.sessionId && pendingPVContent && (

@@ -11,6 +11,8 @@ export interface RecordingMeta {
   sessionId?: string;
   templateId?: string;
   mode?: "professionnel" | "simplifie";
+  /** Spoken language of the meeting: "fr" or "en". */
+  language?: "fr" | "en";
 }
 
 interface RecordingContextValue {
@@ -90,7 +92,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       setElapsedMs(0);
       await scribe.connect({
         token: data.token,
-        microphone: { echoCancellation: true, noiseSuppression: true },
+        languageCode: m.language ?? "fr",
+        microphone: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       setStatus("recording");
       showInfo("Écoute IA démarrée", "L'enregistrement continue même si vous changez de page.");
@@ -119,7 +122,8 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
       if (error || !data?.token) throw new Error(error?.message || "Token indisponible");
       await scribe.connect({
         token: data.token,
-        microphone: { echoCancellation: true, noiseSuppression: true },
+        languageCode: meta?.language ?? "fr",
+        microphone: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
       if (pausedAt) setPausedAccum((p) => p + (Date.now() - pausedAt));
       setPausedAt(null);
@@ -128,7 +132,7 @@ export function RecordingProvider({ children }: { children: ReactNode }) {
     } catch (e: any) {
       showError(e, "Impossible de reprendre l'écoute");
     }
-  }, [scribe, status, pausedAt]);
+  }, [scribe, status, pausedAt, meta]);
 
   const stop = useCallback(async () => {
     try { await scribe.disconnect(); } catch { /* ignore */ }

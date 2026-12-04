@@ -32,3 +32,12 @@
 - [x] Fiche d'un membre, page introuvable et tableau « Suivi des résolutions » (plus de défilement latéral sur ordinateur).
 - [ ] Mode sombre — aucun bouton ne permet de l'activer aujourd'hui ; à ajouter si le propriétaire le souhaite.
 - [ ] Écrans Ordre du jour, Validations, Conflits d'intérêts et Permissions — présents dans le code mais reliés à aucun menu ; attend la décision du propriétaire (les relier ou les retirer).
+
+# Transcription des réunions
+
+- [x] Audio importé : voix séparées par intervenant, noms des membres et points de l'ordre du jour fournis à la reconnaissance.
+- [x] Transcription détaillée (heure + intervenant) affichée sous le PV généré.
+- [x] Résumé automatique et PV sans aucune heure d'enregistrement.
+- [x] Fichiers longs lus directement depuis le stockage (plus de renvoi du fichier).
+- [x] Écoute en direct : langue de la réunion fixée et volume du micro ajusté automatiquement.
+- [ ] Essai sur un vrai enregistrement de plusieurs heures — attend un fichier du propriétaire.

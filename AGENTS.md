@@ -26,3 +26,8 @@
 # App state
 
 - `useAppData().loading` stays true until the loaded data belongs to the signed-in user, so route guards never decide access from the previous empty state.
+
+# Transcription
+
+- Uploaded recordings are transcribed from their storage path through a short-lived link created with the caller's rights, never re-posted through the function, so meeting length is not bound by request size.
+- Speaker turns, timecodes and recogniser key terms are built in `supabase/functions/_shared/transcript.ts`; the minutes writer receives speakers without times and its output passes `stripTimecodes`, so no recording time reaches a PV or summary.
