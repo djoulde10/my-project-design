@@ -38,6 +38,8 @@
 - [x] Audio importé : voix séparées par intervenant, noms des membres et points de l'ordre du jour fournis à la reconnaissance.
 - [x] Transcription détaillée (heure + intervenant) affichée sous le PV généré.
 - [x] Résumé automatique et PV sans aucune heure d'enregistrement.
+- [x] Bouton « Optimiser la transcription » : correction des noms, sigles et mots mal reconnus, voix nommées, puis PV régénérable.
+- [ ] Écoute en direct : pas de transcription détaillée, donc pas de bouton d'optimisation — à ajouter si le propriétaire le souhaite.
 - [x] Fichiers longs lus directement depuis le stockage (plus de renvoi du fichier).
 - [x] Écoute en direct : langue de la réunion fixée et volume du micro ajusté automatiquement.
 - [ ] Essai sur un vrai enregistrement de plusieurs heures — attend un fichier du propriétaire.

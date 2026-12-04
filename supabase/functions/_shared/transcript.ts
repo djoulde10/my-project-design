@@ -87,3 +87,40 @@ export function stripTimecodes(content: string): string {
     .replace(/\s?\b\d{1,2}:\d{2}:\d{2}\b/g, "")
     .replace(/ {2,}/g, " ");
 }
+
+/** Governance vocabulary the correction pass may restore when the recogniser wrote a sound-alike. */
+export const GOVERNANCE_TERMS = [
+  "Conseil d'Administration", "CA", "PCA", "Président du Conseil d'Administration", "DG", "Directeur Général",
+  "DGA", "Directeur Général Adjoint", "Comité d'Audit", "Comité de Direction", "Assemblée Générale", "AGO", "AGE",
+  "quorum", "quitus", "procès-verbal", "PV", "ordre du jour", "résolution", "délibération", "délibéré",
+  "unanimité", "abstention", "procuration", "mandat", "administrateur", "commissaire aux comptes", "CAC",
+  "OHADA", "SYSCOHADA", "états financiers", "bilan", "compte de résultat", "dividende", "budget", "exercice",
+  "appel d'offres", "adjudication", "passation de marchés", "plan stratégique", "conflit d'intérêts",
+];
+
+const foldText = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const longWords = (value: string) => foldText(value).match(/[a-z0-9]{4,}/g) ?? [];
+
+/**
+ * A corrected turn is kept only when it is still the same speech: about the same
+ * length, and at most a quarter of its words (three for a short turn) are new.
+ * Anything else is treated as a rewrite and the original stays.
+ */
+export function acceptCorrection(original: string, corrected: string): boolean {
+  const next = corrected.replace(/\s+/g, " ").trim();
+  if (!next) return false;
+  if (/\d{1,2}:\d{2}:\d{2}/.test(next) && !/\d{1,2}:\d{2}:\d{2}/.test(original)) return false;
+  const drift = Math.abs(next.length - original.length);
+  if (drift > Math.max(20, original.length * 0.25)) return false;
+  const known = new Set(longWords(original));
+  const words = longWords(next);
+  const added = words.filter((word) => !known.has(word)).length;
+  return added <= Math.max(3, Math.floor(words.length * 0.25));
+}
+
+/** The directory spelling of a name the correction pass proposed, or null when nobody bears it. */
+export function matchKnownMember(name: string | null | undefined, knownNames: string[]): string | null {
+  const wanted = foldText(name ?? "").replace(/\s+/g, " ").trim();
+  if (wanted.length < 3) return null;
+  return knownNames.find((known) => foldText(known).replace(/\s+/g, " ").trim() === wanted) ?? null;
+}

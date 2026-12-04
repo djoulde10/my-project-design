@@ -107,8 +107,8 @@ rm -rf supabase/functions/_shared/ai-gateway
 ```
 
 Retirez aussi la ligne `import type {} from "../_shared/ai-gateway/models.d.ts";`
-dans `ai-assistant` et `generate-pv`, ainsi que la branche « lovable » de ces
-deux fonctions. `src/integrations/supabase/previewAuthStorage.ts` ne s'active
+dans `ai-assistant`, `generate-pv` et `optimize-transcript`, ainsi que la branche
+« lovable » de ces trois fonctions. `src/integrations/supabase/previewAuthStorage.ts` ne s'active
 que dans l'aperçu Lovable et reste inoffensif ailleurs.
 
 ## Vérifications après bascule

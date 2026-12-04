@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.public-convocation]
 verify_jwt = false
+
+[functions.optimize-transcript]
+verify_jwt = false

@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Plus, Mic, MicOff, Upload, FileText, Download, Loader2, Volume2, BookOpen, Trash2, Eye, Wand2, Pause, Play, Square,
-  ClipboardCheck, History, Edit, Save, FileDown, CheckCircle2, Brain, MessageSquare, Shield, Send
+  ClipboardCheck, History, Edit, Save, FileDown, CheckCircle2, Brain, MessageSquare, Shield, Send, Sparkles, RefreshCw
 } from "lucide-react";
 import MinuteVersionHistory from "@/components/MinuteVersionHistory";
 import EntityPermissionsDialog from "@/components/EntityPermissionsDialog";
@@ -31,6 +31,7 @@ import { useCompanyId } from "@/hooks/useCompanyId";
 import { usePresidentOrganRestriction } from "@/hooks/usePresidentOrganRestriction";
 import { useRealtimeTables } from "@/hooks/useRealtimeTable";
 import { useRecording, formatDuration } from "@/contexts/RecordingContext";
+import { applyOptimization, chunkSegments, dialogueFromSegments, type BatchResult } from "@/lib/transcriptOptimize";
 
 // PV status helpers
 const pvStatusLabels: Record<string, string> = {
@@ -86,9 +87,11 @@ export default function Meetings() {
   const [ttsLoading, setTtsLoading] = useState(false);
 
   // AI PV preview editor (before saving)
-  const [pendingPV, setPendingPV] = useState<{ content: string; sessionId: string; title: string } | null>(null);
+  const [pendingPV, setPendingPV] = useState<{ content: string; sessionId: string; title: string; templateId?: string } | null>(null);
   const [pendingSegments, setPendingSegments] = useState<{ speaker: string; timecode: string; text: string }[]>([]);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [optimizing, setOptimizing] = useState<{ done: number; total: number } | null>(null);
+  const [transcriptOptimized, setTranscriptOptimized] = useState(false);
   const [pendingPVContent, setPendingPVContent] = useState("");
 
   // PV creation dialog (manual)
@@ -173,12 +176,14 @@ export default function Meetings() {
     title: string,
     sessionId: string,
     segments: { speaker: string; timecode: string; text: string }[] = [],
+    templateId: string = selectedTemplateId,
+    optimized = false,
   ) => {
     setGenerating(true);
     try {
       let templateContent = "";
-      if (selectedTemplateId) {
-        const tpl = templates.find((t) => t.id === selectedTemplateId);
+      if (templateId) {
+        const tpl = templates.find((t) => t.id === templateId);
         if (tpl?.extracted_content) templateContent = tpl.extracted_content;
       }
       const { data: pvData, error: pvError } = await supabase.functions.invoke("generate-pv", {
@@ -197,9 +202,10 @@ export default function Meetings() {
       if (pvError) throw new Error(pvError.message);
       const generatedPV = pvData?.pv || "";
       // Show in editor for review
-      setPendingPV({ content: generatedPV, sessionId, title });
+      setPendingPV({ content: generatedPV, sessionId, title, templateId });
       setPendingPVContent(generatedPV);
       setPendingSegments(segments);
+      setTranscriptOptimized(optimized);
       setShowTranscript(false);
       showSuccess("pv_generated");
     } catch (e: any) {
@@ -207,6 +213,61 @@ export default function Meetings() {
     } finally {
       setGenerating(false);
     }
+  };
+
+  // ========== HIGH-FIDELITY CORRECTION OF THE DETAILED TRANSCRIPT ==========
+  const optimizeTranscript = async () => {
+    if (!pendingPV || pendingSegments.length === 0 || optimizing) return;
+    const batches = chunkSegments(pendingSegments);
+    setOptimizing({ done: 0, total: batches.length });
+    try {
+      const results: BatchResult[] = [];
+      let next = 0;
+      const worker = async () => {
+        while (next < batches.length) {
+          const batch = batches[next++];
+          const { data, error } = await supabase.functions.invoke("optimize-transcript", {
+            body: {
+              segments: batch,
+              sessionId: pendingPV.sessionId || null,
+              orgName: branding.platform_name || branding.nom || null,
+            },
+          });
+          if (error) {
+            const details = await (error as any).context?.json?.().catch(() => null);
+            throw new Error(details?.error || "L'optimisation de la transcription a échoué");
+          }
+          results.push(data as BatchResult);
+          setOptimizing((state) => (state ? { ...state, done: state.done + 1 } : state));
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(3, batches.length) }, worker));
+      const corrected = results.reduce((total, r: any) => total + (r.corrected ?? 0), 0);
+      setPendingSegments(applyOptimization(pendingSegments, results));
+      setTranscriptOptimized(true);
+      setShowTranscript(true);
+      showInfo(
+        "Transcription optimisée",
+        corrected > 0 ? `${corrected} prise${corrected > 1 ? "s" : ""} de parole corrigée${corrected > 1 ? "s" : ""}.` : "Aucune correction n'était nécessaire.",
+      );
+    } catch (e: any) {
+      showError(e, "Impossible d'optimiser la transcription");
+    } finally {
+      setOptimizing(null);
+    }
+  };
+
+  const regeneratePVFromTranscript = async () => {
+    if (!pendingPV || pendingSegments.length === 0) return;
+    if (!window.confirm("Le procès-verbal affiché sera remplacé par une nouvelle version rédigée à partir de la transcription optimisée. Continuer ?")) return;
+    await generateAndPreview(
+      dialogueFromSegments(pendingSegments),
+      pendingPV.title,
+      pendingPV.sessionId,
+      pendingSegments,
+      pendingPV.templateId || "",
+      true,
+    );
   };
 
   // Generate from live transcription
@@ -614,11 +675,29 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                   <Mic className="w-4 h-4" />
                   Transcription détaillée
                   <Badge variant="neutral">{new Set(pendingSegments.map((s) => s.speaker)).size} voix</Badge>
+                  {transcriptOptimized && <Badge variant="success">Optimisée</Badge>}
                 </CardTitle>
-                <Button variant="outline" size="sm" onClick={() => setShowTranscript((v) => !v)}>
-                  {showTranscript ? "Masquer" : "Afficher"}
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {transcriptOptimized && (
+                    <Button variant="outline" size="sm" onClick={regeneratePVFromTranscript} disabled={generating || !!optimizing}>
+                      {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+                      Régénérer le PV
+                    </Button>
+                  )}
+                  <Button size="sm" onClick={optimizeTranscript} disabled={!!optimizing || generating}>
+                    {optimizing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                    {optimizing
+                      ? `Optimisation… ${optimizing.done}/${optimizing.total}`
+                      : transcriptOptimized ? "Optimiser à nouveau" : "Optimiser la transcription"}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setShowTranscript((v) => !v)}>
+                    {showTranscript ? "Masquer" : "Afficher"}
+                  </Button>
+                </div>
               </div>
+              <p className="text-sm text-muted-foreground">
+                L'optimisation corrige les noms, sigles et mots mal reconnus sans modifier ce qui a été dit, et nomme les voix clairement identifiées.
+              </p>
             </CardHeader>
             {showTranscript && (
               <CardContent>
