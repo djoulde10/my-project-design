@@ -45,6 +45,7 @@ export type Database = {
           type_contentieux: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           action_type?: string | null
           avocat_conseil?: string | null
@@ -154,6 +155,7 @@ export type Database = {
           target_company_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -189,6 +191,7 @@ export type Database = {
           target_company_ids: string[] | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -228,6 +231,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -298,6 +302,7 @@ export type Database = {
           revoked_at: string | null
           scopes: string[]
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -352,6 +357,7 @@ export type Database = {
           status_code: number
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           api_key_id?: string | null
           company_id: string
@@ -415,6 +421,7 @@ export type Database = {
           reviewed_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           company_id?: string | null
@@ -466,6 +473,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           company_id?: string | null
@@ -509,6 +517,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           content: string
@@ -579,6 +588,7 @@ export type Database = {
           suspended_reason: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_renew?: boolean | null
           billing_cycle?: string | null
@@ -659,6 +669,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string
           created_at?: string
@@ -725,6 +736,7 @@ export type Database = {
           user_id: string
           viewed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -797,6 +809,7 @@ export type Database = {
           vote_contre: number | null
           vote_pour: number | null
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id?: string | null
           company_id?: string
@@ -877,6 +890,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -923,6 +937,7 @@ export type Database = {
           uploaded_by: string | null
           version: number
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id?: string | null
           category?: string
@@ -990,6 +1005,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           can_comment?: boolean
           can_delete?: boolean
@@ -1051,6 +1067,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -1097,6 +1114,7 @@ export type Database = {
           stripe_payment_intent_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           billing_period_end?: string | null
@@ -1162,6 +1180,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1195,6 +1214,7 @@ export type Database = {
           suggested_decisions: Json | null
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -1246,6 +1266,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string | null
@@ -1290,6 +1311,7 @@ export type Database = {
           transcription: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_duration_seconds?: number | null
           audio_file_path?: string | null
@@ -1360,6 +1382,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           adresse?: string | null
           bio?: string | null
@@ -1432,6 +1455,7 @@ export type Database = {
           summary: string | null
           version_number: number
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           content?: string | null
@@ -1482,6 +1506,7 @@ export type Database = {
           updated_at: string
           validated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           content?: string | null
@@ -1536,6 +1561,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_sent?: boolean
@@ -1574,6 +1600,7 @@ export type Database = {
           last_calculated_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -1616,6 +1643,7 @@ export type Database = {
           type: Database["public"]["Enums"]["organ_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -1651,6 +1679,7 @@ export type Database = {
           id: string
           nom: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1676,6 +1705,7 @@ export type Database = {
           statut: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           company_id?: string | null
@@ -1719,6 +1749,7 @@ export type Database = {
           permission_id: string
           role_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           permission_id: string
@@ -1753,6 +1784,7 @@ export type Database = {
           id: string
           nom: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1776,6 +1808,7 @@ export type Database = {
           proxy_member_id: string | null
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1849,6 +1882,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           convocation_letter?: string | null
@@ -1914,6 +1948,7 @@ export type Database = {
           signed_at: string
           signed_by: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           entity_id: string
@@ -1958,6 +1993,7 @@ export type Database = {
           vote_contre: number | null
           vote_pour: number | null
         }
+        ComputedFields: never
         Insert: {
           agenda_item_id: string
           created_at?: string
@@ -2008,6 +2044,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2058,6 +2095,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_response?: string | null
           company_id?: string | null
@@ -2105,6 +2143,7 @@ export type Database = {
           message: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           company_id?: string | null
@@ -2148,6 +2187,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           couleur_accent?: string | null
           couleur_carte?: string | null
@@ -2180,6 +2220,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -2210,6 +2251,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string | null
@@ -2282,14 +2324,14 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_platform_admin: { Args: never; Returns: boolean }
-      is_super_admin: { Args: never; Returns: boolean }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       mark_convocation_viewed: { Args: { _token: string }; Returns: Json }
       members_safe_select: {
         Args: { _company_id: string; _member_user_id: string; _user_id: string }
         Returns: boolean
       }
-      my_company_id: { Args: never; Returns: string }
+      my_company_id: { Args: Record<PropertyKey, never>; Returns: string }
       publish_minute: { Args: { _minute_id: string }; Returns: boolean }
       queue_session_convocations: {
         Args: { _session_id: string }
