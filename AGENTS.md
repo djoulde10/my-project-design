@@ -29,5 +29,5 @@
 
 # Transcription
 
-- Uploaded recordings are transcribed from their storage path through a short-lived link created with the caller's rights, never re-posted through the function, so meeting length is not bound by request size.
+- Uploaded recordings are transcribed from their storage path through a short-lived link created with the caller's rights, so meeting length is not bound by request size; `transcribe-audio` falls back to reading the stored file itself when the link fails, and still accepts a form upload so already-published screens keep working.
 - Speaker turns, timecodes and recogniser key terms are built in `supabase/functions/_shared/transcript.ts`; the minutes writer receives speakers without times and its output passes `stripTimecodes`, so no recording time reaches a PV or summary.

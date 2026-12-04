@@ -18,6 +18,9 @@ const BodySchema = z.object({
   session_id: z.string().uuid().optional().nullable(),
 });
 
+const LanguageSchema = z.enum(["fra", "eng"]).default("fra");
+const MAX_DIRECT_BYTES = 200 * 1024 * 1024;
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -33,22 +36,34 @@ serve(async (req) => {
       return json({ error: "Unauthorized" }, 401);
     }
 
-    const parsed = BodySchema.safeParse(await req.json().catch(() => null));
-    if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
-    const { path, language_code, session_id } = parsed.data;
-
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     if (!ELEVENLABS_API_KEY) throw new Error("ELEVENLABS_API_KEY is not configured");
 
-    // The recording must sit in the caller's own company folder.
-    const { data: profile } = await supabase.from("profiles").select("company_id").eq("id", claimsData.claims.sub).maybeSingle();
-    if (!isTenantFilePath(path, profile?.company_id)) return json({ error: "Fichier audio inaccessible" }, 403);
+    // Two request shapes: JSON naming a stored recording (current screens), or
+    // the recording itself as a form upload (screens published before the change).
+    let path: string | null = null;
+    let directFile: File | null = null;
+    let language_code: "fra" | "eng" = "fra";
+    let session_id: string | null | undefined = null;
 
-    // The provider downloads the recording itself through a short-lived link, so
-    // long meetings never transit through this function. Storage rules apply to
-    // the caller when the link is created.
-    const { data: signed, error: signError } = await supabase.storage.from("meeting-audio").createSignedUrl(path, 3600);
-    if (signError || !signed?.signedUrl) return json({ error: "Fichier audio introuvable" }, 404);
+    if ((req.headers.get("content-type") ?? "").includes("multipart/form-data")) {
+      const form = await req.formData().catch(() => null);
+      const audio = form?.get("audio");
+      const lang = LanguageSchema.safeParse(form?.get("language_code") ?? undefined);
+      if (!(audio instanceof File) || audio.size === 0 || audio.size > MAX_DIRECT_BYTES || !lang.success) {
+        return json({ error: "Fichier audio invalide" }, 400);
+      }
+      directFile = audio;
+      language_code = lang.data;
+    } else {
+      const parsed = BodySchema.safeParse(await req.json().catch(() => null));
+      if (!parsed.success) return json({ error: "Demande de transcription invalide", fields: parsed.error.flatten().fieldErrors }, 400);
+      ({ path, language_code, session_id } = parsed.data);
+
+      // The recording must sit in the caller's own company folder.
+      const { data: profile } = await supabase.from("profiles").select("company_id").eq("id", claimsData.claims.sub).maybeSingle();
+      if (!isTenantFilePath(path, profile?.company_id)) return json({ error: "Fichier audio inaccessible" }, 403);
+    }
 
     // Names the recogniser should spell correctly: members, and short agenda titles.
     const [membersRes, agendaRes] = await Promise.all([
@@ -64,20 +79,51 @@ serve(async (req) => {
       ...(agendaRes.data ?? []).map((a) => a.title),
     ]);
 
-    const apiFormData = new FormData();
-    apiFormData.append("cloud_storage_url", signed.signedUrl);
-    apiFormData.append("model_id", "scribe_v2");
-    apiFormData.append("language_code", language_code);
-    apiFormData.append("diarize", "true");
-    apiFormData.append("tag_audio_events", "false");
-    apiFormData.append("timestamps_granularity", "word");
-    for (const term of keyterms) apiFormData.append("keyterms", term);
+    const callProvider = (source: { url: string } | { file: Blob; name: string }) => {
+      const form = new FormData();
+      if ("url" in source) form.append("cloud_storage_url", source.url);
+      else form.append("file", source.file, source.name);
+      form.append("model_id", "scribe_v2");
+      form.append("language_code", language_code);
+      form.append("diarize", "true");
+      form.append("tag_audio_events", "false");
+      form.append("timestamps_granularity", "word");
+      for (const term of keyterms) form.append("keyterms", term);
+      return fetch("https://api.elevenlabs.io/v1/speech-to-text", {
+        method: "POST",
+        headers: { "xi-api-key": ELEVENLABS_API_KEY },
+        body: form,
+      });
+    };
 
-    const response = await fetch("https://api.elevenlabs.io/v1/speech-to-text", {
-      method: "POST",
-      headers: { "xi-api-key": ELEVENLABS_API_KEY },
-      body: apiFormData,
-    });
+    let response: Response | null = null;
+    if (directFile) {
+      response = await callProvider({ file: directFile, name: directFile.name || "audio" });
+    } else if (path) {
+      // First choice: the provider downloads the recording itself through a
+      // short-lived link created with the caller's rights, so long meetings
+      // never transit through this function.
+      const { data: signed, error: signError } = await supabase.storage.from("meeting-audio").createSignedUrl(path, 3600);
+      if (signError) console.error("meeting-audio link error:", signError.message);
+      if (signed?.signedUrl?.startsWith("https://")) {
+        response = await callProvider({ url: signed.signedUrl });
+        if (!response.ok && response.status !== 429) {
+          console.error("ElevenLabs STT (link) error:", response.status, (await response.text()).slice(0, 500));
+          response = null;
+        }
+      }
+      // Fallback: the link could not be created or the provider could not use
+      // it, so the recording is read with the caller's rights and sent as a file.
+      if (!response) {
+        const { data: blob, error: downloadError } = await supabase.storage.from("meeting-audio").download(path);
+        if (downloadError || !blob) {
+          console.error("meeting-audio download error:", downloadError?.message);
+          return json({ error: "Fichier audio introuvable" }, 404);
+        }
+        response = await callProvider({ file: blob, name: path.split("/").pop() || "audio" });
+      }
+    }
+    if (!response) return json({ error: "Fichier audio introuvable" }, 404);
 
     if (!response.ok) {
       const errorText = await response.text();

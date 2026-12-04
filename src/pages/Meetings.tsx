@@ -237,6 +237,10 @@ export default function Meetings() {
       showError("Le titre et le fichier audio sont requis.");
       return;
     }
+    if (!companyId) {
+      showError("Votre organisation n'est pas encore chargée. Réessayez dans un instant.");
+      return;
+    }
     setCreateOpen(false);
 
     const safeTitle = newTitle.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "reunion";
