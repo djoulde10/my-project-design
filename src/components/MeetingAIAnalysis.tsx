@@ -121,7 +121,8 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
         vote_pour: decision.vote_pour || 0,
         vote_contre: decision.vote_contre || 0,
         vote_abstention: decision.vote_abstention || 0,
-        statut: "adoptee",
+        // A suggestion is never an official outcome: a president confirms it in Résolutions.
+        statut: "en_attente",
       });
       if (error) throw error;
       setDecisionStatuses(prev => ({ ...prev, [index]: "accepted" }));

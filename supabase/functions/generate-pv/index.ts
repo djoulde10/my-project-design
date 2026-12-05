@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
 import { stripTimecodes } from "../_shared/transcript.ts";
+import { safeBrandName, safeHexColor, safeImageUrl } from "../_shared/securityInputs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +27,16 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { transcription, meetingTitle, meetingDate, templateContent, mode, orgName, orgLogoUrl, orgColor, sessionId } = await req.json();
+    const { transcription, meetingTitle, meetingDate, templateContent, mode, sessionId } = await req.json();
+
+    // Branding comes from the caller's own organisation record, never from the request.
+    const { data: brandProfile } = await supabase.from("profiles").select("company_id").eq("id", claimsData.claims.sub).maybeSingle();
+    const { data: brandCompany } = brandProfile?.company_id
+      ? await supabase.from("companies").select("nom, platform_name, logo_url, couleur_principale").eq("id", brandProfile.company_id).maybeSingle()
+      : { data: null };
+    const orgName = safeBrandName(brandCompany?.platform_name || brandCompany?.nom);
+    const orgLogoUrl = safeImageUrl(brandCompany?.logo_url);
+    const orgColor = safeHexColor(brandCompany?.couleur_principale);
 
     if (typeof transcription !== "string" || !transcription.trim()) {
       return new Response(JSON.stringify({ error: "Transcription manquante" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });

@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { validateChatMessages } from "../_shared/securityInputs.ts";
+import { matchKnownPage, toModelMessages, validateChatMessages } from "../_shared/securityInputs.ts";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
 
@@ -28,7 +28,8 @@ serve(async (req) => {
     const { messages, context_type, current_page } = await req.json();
     let safeMessages;
     try {
-      safeMessages = validateChatMessages(messages);
+      // Every turn goes out as user-role data: the caller cannot speak as the assistant.
+      safeMessages = toModelMessages(validateChatMessages(messages));
     } catch {
       return new Response(JSON.stringify({ error: "Conversation invalide" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -111,7 +112,9 @@ serve(async (req) => {
 
     // Build role-specific instructions
     const roleInstructions = buildRoleInstructions(user_role, user_permissions || []);
-    const pageContext = buildPageContext(current_page);
+    // Only a page the server knows reaches the instructions, never the caller's own text.
+    const knownPage = matchKnownPage(current_page, Object.keys(PAGE_CONTEXTS));
+    const pageContext = knownPage ? `CONTEXTE DE PAGE:\n${PAGE_CONTEXTS[knownPage]}` : '';
 
     const systemPrompt = `Tu es un assistant intelligent intégré dans GovBoard, une plateforme SaaS de gestion de réunions, de procès-verbaux et de gouvernance d'entreprise.
 
@@ -122,7 +125,7 @@ Ton rôle est d'aider les utilisateurs à comprendre, utiliser et optimiser la p
 ═══════════════════════════════════════
 - Rôle: ${user_role || 'Membre'}
 - Permissions: ${(user_permissions || []).join(', ') || 'aucune permission spéciale'}
-- Page actuelle: ${current_page || 'tableau de bord'}
+- Page actuelle: ${knownPage || 'tableau de bord'}
 
 ${roleInstructions}
 
@@ -336,10 +339,7 @@ function buildRoleInstructions(role: string | null, permissions: string[]): stri
 - Tu NE proposes PAS d'actions d'administration ou de gestion avancée`;
 }
 
-function buildPageContext(page: string | null): string {
-  if (!page) return '';
-  
-  const contexts: Record<string, string> = {
+const PAGE_CONTEXTS: Record<string, string> = {
     '/': "L'utilisateur est sur le TABLEAU DE BORD. Propose une vue d'ensemble et des suggestions basées sur les données récentes.",
     '/sessions': "L'utilisateur est sur la page SESSIONS. Aide-le avec la création, modification ou consultation des sessions de gouvernance.",
     '/members': "L'utilisateur est sur la page MEMBRES. Aide-le avec la gestion des membres des organes.",
@@ -371,11 +371,5 @@ function buildPageContext(page: string | null): string {
     '/admin/security': "L'utilisateur est sur la page SÉCURITÉ (Super Admin). Il surveille les tentatives de connexion et la sécurité globale.",
     '/admin/monitoring': "L'utilisateur est sur la page MONITORING (Super Admin). Il surveille l'état des services et les erreurs système.",
     '/admin/api': "L'utilisateur est sur la page API MANAGEMENT (Super Admin). Il supervise l'utilisation de l'API publique par les organisations.",
-  };
-  
-  const key = Object.keys(contexts).sort((a, b) => b.length - a.length).find(k => page === k || (k !== '/' && page.startsWith(k)));
-  if (key) {
-    return `CONTEXTE DE PAGE:\n${contexts[key]}`;
-  }
-  return '';
-}
+};
+

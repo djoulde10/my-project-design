@@ -28,6 +28,15 @@ serve(async (req) => {
     const userId = claimsData.claims.sub;
 
     const { templateId } = await req.json();
+    if (typeof templateId !== "string" || !/^[0-9a-f-]{36}$/i.test(templateId)) {
+      return new Response(JSON.stringify({ error: "Modèle invalide" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Same right as a direct edit of a template: document management.
+    const { data: canManage } = await userSupabase.rpc("user_has_permission", { _user_id: userId, _permission_nom: "gerer_documents" });
+    if (canManage !== true) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     const aiTarget = resolveAiTarget((name) => Deno.env.get(name), "google/gemini-3-flash-preview");
     if (!aiTarget) throw new Error("AI provider is not configured");
@@ -96,10 +105,15 @@ serve(async (req) => {
     const extractedContent = data.choices?.[0]?.message?.content || "";
 
     // Update the template with extracted content
-    await supabase
+    // Written with the caller's own rights so the table's access rules decide.
+    const { data: updated, error: updateError } = await userSupabase
       .from("meeting_templates")
       .update({ extracted_content: extractedContent })
-      .eq("id", templateId);
+      .eq("id", templateId)
+      .select("id");
+    if (updateError || !updated?.length) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     return new Response(JSON.stringify({ content: extractedContent }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

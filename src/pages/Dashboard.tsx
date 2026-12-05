@@ -51,7 +51,8 @@ interface DashboardData {
 const SESSION_STATUS_LABELS: Record<string, string> = {
   brouillon: "Brouillon", validee: "Validée", tenue: "Tenue", cloturee: "Clôturée", archivee: "Archivée",
 };
-const DECISION_STATUS: Record<string, { label: string; variant: "success" | "danger" | "warning" }> = {
+const DECISION_STATUS: Record<string, { label: string; variant: "success" | "danger" | "warning" | "info" }> = {
+  en_attente: { label: "En attente", variant: "info" },
   adoptee: { label: "Adoptée", variant: "success" },
   rejetee: { label: "Rejetée", variant: "danger" },
   ajournee: { label: "Ajournée", variant: "warning" },

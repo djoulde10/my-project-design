@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { TENANT_REFERENCES } from "../_shared/securityInputs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -179,6 +180,18 @@ serve(async (req) => {
     const hasScope = (scope: string) => scopes.includes(scope) || scopes.includes("admin");
     const method = req.method;
 
+    // SECURITY: every record a request points to must belong to the key's own company.
+    const foreignReference = async (fields: Record<string, unknown>): Promise<string | null> => {
+      for (const [field, table] of Object.entries(TENANT_REFERENCES)) {
+        if (!(field in fields) || fields[field] == null) continue;
+        const value = fields[field];
+        if (typeof value !== "string" || !/^[0-9a-f-]{36}$/i.test(value)) return field;
+        const { data: owned } = await supabase.from(table).select("id").eq("id", value).eq("company_id", company_id).maybeSingle();
+        if (!owned) return field;
+      }
+      return null;
+    };
+
     const addRL = (resp: Response) => {
       const rlHeaders = getRateLimitHeaders(key_id);
       for (const [k, v] of Object.entries(rlHeaders)) resp.headers.set(k, v);
@@ -227,7 +240,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           const body = await req.json();
           if (!body.title || !body.session_date || !body.organ_id) return logAndReturn(addRL(error("Champs requis: title, session_date, organ_id.")), 400, "Validation error");
-          const { data, error: e } = await supabase.from("sessions").insert({ ...pickAllowed("sessions", body), company_id }).select().single();
+          const fields = pickAllowed("sessions", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("sessions").insert({ ...fields, company_id }).select().single();
           if (e) return logAndReturn(addRL(error(e.message)), 400, e.message);
           return logAndReturn(addRL(success(data, 201)), 201);
         }
@@ -235,7 +251,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           if (!resourceId) return logAndReturn(addRL(error("ID requis pour la mise à jour.")), 400, "Missing ID");
           const body = await req.json();
-          const { data, error: e } = await supabase.from("sessions").update(pickAllowed("sessions", body)).eq("id", resourceId).eq("company_id", company_id).select().single();
+          const fields = pickAllowed("sessions", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("sessions").update(fields).eq("id", resourceId).eq("company_id", company_id).select().single();
           if (e) return logAndReturn(addRL(error(e.code === "PGRST116" ? "Réunion introuvable." : e.message, e.code === "PGRST116" ? 404 : 400)), e.code === "PGRST116" ? 404 : 400, e.message);
           return logAndReturn(addRL(success(data)), 200);
         }
@@ -272,7 +291,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           const body = await req.json();
           if (!body.session_id) return logAndReturn(addRL(error("Champ requis: session_id.")), 400, "Validation error");
-          const { data, error: e } = await supabase.from("minutes").insert({ ...pickAllowed("minutes", body), company_id }).select().single();
+          const fields = pickAllowed("minutes", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("minutes").insert({ ...fields, company_id }).select().single();
           if (e) return logAndReturn(addRL(error(e.message)), 400, e.message);
           return logAndReturn(addRL(success(data, 201)), 201);
         }
@@ -280,7 +302,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           if (!resourceId) return logAndReturn(addRL(error("ID requis.")), 400, "Missing ID");
           const body = await req.json();
-          const { data, error: e } = await supabase.from("minutes").update(pickAllowed("minutes", body)).eq("id", resourceId).eq("company_id", company_id).select().single();
+          const fields = pickAllowed("minutes", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("minutes").update(fields).eq("id", resourceId).eq("company_id", company_id).select().single();
           if (e) return logAndReturn(addRL(error(e.code === "PGRST116" ? "PV introuvable." : e.message, e.code === "PGRST116" ? 404 : 400)), e.code === "PGRST116" ? 404 : 400, e.message);
           return logAndReturn(addRL(success(data)), 200);
         }
@@ -379,7 +404,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           const body = await req.json();
           if (!body.texte || !body.session_id) return logAndReturn(addRL(error("Champs requis: texte, session_id.")), 400, "Validation error");
-          const { data, error: e } = await supabase.from("decisions").insert({ ...pickAllowed("decisions", body), company_id }).select().single();
+          const fields = pickAllowed("decisions", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("decisions").insert({ ...fields, company_id }).select().single();
           if (e) return logAndReturn(addRL(error(e.message)), 400, e.message);
           return logAndReturn(addRL(success(data, 201)), 201);
         }
@@ -387,7 +415,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           if (!resourceId) return logAndReturn(addRL(error("ID requis.")), 400, "Missing ID");
           const body = await req.json();
-          const { data, error: e } = await supabase.from("decisions").update(pickAllowed("decisions", body)).eq("id", resourceId).eq("company_id", company_id).select().single();
+          const fields = pickAllowed("decisions", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("decisions").update(fields).eq("id", resourceId).eq("company_id", company_id).select().single();
           if (e) return logAndReturn(addRL(error(e.code === "PGRST116" ? "Décision introuvable." : e.message, e.code === "PGRST116" ? 404 : 400)), e.code === "PGRST116" ? 404 : 400, e.message);
           return logAndReturn(addRL(success(data)), 200);
         }
@@ -423,7 +454,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           const body = await req.json();
           if (!body.full_name || !body.organ_id) return logAndReturn(addRL(error("Champs requis: full_name, organ_id.")), 400, "Validation error");
-          const { data, error: e } = await supabase.from("members").insert({ ...pickAllowed("members", body), company_id }).select().single();
+          const fields = pickAllowed("members", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("members").insert({ ...fields, company_id }).select().single();
           if (e) return logAndReturn(addRL(error(e.message)), 400, e.message);
           return logAndReturn(addRL(success(data, 201)), 201);
         }
@@ -431,7 +465,10 @@ serve(async (req) => {
           if (!hasScope("write")) return logAndReturn(addRL(error("Scope 'write' requis.", 403)), 403, "Missing scope");
           if (!resourceId) return logAndReturn(addRL(error("ID requis.")), 400, "Missing ID");
           const body = await req.json();
-          const { data, error: e } = await supabase.from("members").update(pickAllowed("members", body)).eq("id", resourceId).eq("company_id", company_id).select().single();
+          const fields = pickAllowed("members", body);
+          const badRef = await foreignReference(fields);
+          if (badRef) return logAndReturn(addRL(error(`Référence inconnue : ${badRef}.`)), 400, "Foreign reference");
+          const { data, error: e } = await supabase.from("members").update(fields).eq("id", resourceId).eq("company_id", company_id).select().single();
           if (e) return logAndReturn(addRL(error(e.code === "PGRST116" ? "Membre introuvable." : e.message, e.code === "PGRST116" ? 404 : 400)), e.code === "PGRST116" ? 404 : 400, e.message);
           return logAndReturn(addRL(success(data)), 200);
         }

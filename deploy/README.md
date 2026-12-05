@@ -94,6 +94,9 @@ Ils ne sont ni dans le code ni dans l'export :
   des e-mails de connexion (SMTP), connexion Google si vous l'utilisez.
 - Resend : vérifier votre nom de domaine pour envoyer à tous les
   destinataires (`EMAIL_FROM`).
+- Les e-mails de convocation n'affichent le lien de visioconférence que s'il pointe vers un service connu
+  (Zoom, Teams, Google Meet, Webex, Whereby, GoToMeeting, Jitsi). Ajoutez vos propres domaines dans
+  `MEETING_LINK_HOSTS` ; sinon le lien reste consultable dans la convocation en ligne.
 - Nom de domaine et certificat HTTPS.
 
 ### 7. Nettoyage facultatif

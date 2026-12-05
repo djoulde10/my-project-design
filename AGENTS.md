@@ -6,6 +6,12 @@
 - Minute approval transitions are enforced by a database trigger, not interface visibility, so direct requests cannot bypass approval.
 - Assistant and minute-generation gateway calls use the server SDK with generated contracts so payload roles and streamed responses remain typed.
 
+- `my_company_id()` returns a company only for an active profile in an active organisation, so every company-scoped policy drops suspended accounts without its own status test.
+- Rules about who may set a value (resolution outcome by a `valider_pv` holder, API key scopes within the creator's rights, no self-grant, no self member activation) live in database triggers and restrictive policies, so the public API and direct requests obey them too.
+- Model calls receive caller text only as user-role data, and branding or page context only from server-side records or allowlists (`_shared/securityInputs.ts`), so a request cannot write instructions.
+- Service-role writes check every referenced id against the caller's company (`TENANT_REFERENCES`); where a table policy already expresses the right, the function writes with the caller's client instead.
+- Convocation e-mails link only to allowlisted videoconference hosts (`trustedMeetingUrl`, extendable with `MEETING_LINK_HOSTS`), so a session editor cannot mail arbitrary links.
+
 # Portability
 
 - Edge functions pick their AI, e-mail and public-URL targets through `supabase/functions/_shared/providers.ts`, never from hard-coded Lovable endpoints or keys, so the same code runs self-hosted from environment variables alone.

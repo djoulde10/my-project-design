@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Gavel, Download, FileSpreadsheet, MessageSquare } from "lucide-react";
+import { Plus, Gavel, Download, FileSpreadsheet, MessageSquare, CheckCircle2 } from "lucide-react";
 import CommentThread from "@/components/CommentThread";
 import EntityPermissionsDialog from "@/components/EntityPermissionsDialog";
 import { showSuccess, showError } from "@/lib/toastHelpers";
@@ -21,8 +21,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { DataTable, type DataTableColumn, type DataTableFilter } from "@/components/ui/data-table";
 import PageSkeleton from "@/components/PageSkeleton";
 
-const statutLabels: Record<string, string> = { adoptee: "Adoptée", rejetee: "Rejetée", ajournee: "Ajournée" };
+const statutLabels: Record<string, string> = { en_attente: "En attente", adoptee: "Adoptée", rejetee: "Rejetée", ajournee: "Ajournée" };
+const outcomeLabels: Record<string, string> = { adoptee: "Adopter", rejetee: "Rejeter", ajournee: "Ajourner" };
 const statutColors: Record<string, string> = {
+  en_attente: "bg-info/15 text-info",
   adoptee: "bg-success/15 text-success",
   rejetee: "bg-destructive/15 text-destructive",
   ajournee: "bg-warning/15 text-warning",
@@ -32,6 +34,8 @@ const voteLabels: Record<string, string> = { unanimite: "Unanimité", majorite: 
 export default function Decisions() {
   const { hasPermission } = usePermissions();
   const canCreateDecisions = hasPermission("creer_decisions");
+  // The outcome of a vote is fixed by a president; everyone else records it as pending.
+  const canCertify = hasPermission("valider_pv");
   const isDirectionMember = useIsDirectionMember();
   const [decisions, setDecisions] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
@@ -72,7 +76,7 @@ export default function Decisions() {
     const { error } = await supabase.from("decisions").insert([{
       session_id: form.session_id, texte: form.texte, type_vote: form.type_vote,
       responsable_execution: form.responsable_execution || null,
-      date_effet: form.date_effet || null, statut: form.statut,
+      date_effet: form.date_effet || null, statut: canCertify ? form.statut : "en_attente",
       vote_pour: form.vote_pour, vote_contre: form.vote_contre, vote_abstention: form.vote_abstention,
     }]);
     if (error) showError(error, "Impossible de créer la résolution");
@@ -82,6 +86,12 @@ export default function Decisions() {
       setForm({ session_id: "", texte: "", type_vote: "unanimite", responsable_execution: "", date_effet: "", statut: "adoptee", vote_pour: 0, vote_contre: 0, vote_abstention: 0 });
       fetchAll();
     }
+  };
+
+  const handleSetOutcome = async (id: string, statut: string) => {
+    const { error } = await supabase.from("decisions").update({ statut }).eq("id", id);
+    if (error) showError(error, "Impossible de fixer le résultat de la résolution");
+    else { showSuccess("decision_created", "Le résultat de la résolution a été enregistré."); fetchAll(); }
   };
 
   const columns: DataTableColumn<any>[] = [
@@ -126,11 +136,27 @@ export default function Decisions() {
       render: (d) => <Badge className={statutColors[d.statut] ?? ""}>{statutLabels[d.statut] ?? d.statut}</Badge>,
     },
     {
-      key: "actions", label: "Actions", width: "w-[80px]", alwaysVisible: true,
+      key: "actions", label: "Actions", width: "w-[100px]", alwaysVisible: true,
       render: (d) => (
-        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setCommentingId(commentingId === d.id ? null : d.id); }}>
-          <MessageSquare className="w-3.5 h-3.5" />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setCommentingId(commentingId === d.id ? null : d.id); }}>
+            <MessageSquare className="w-3.5 h-3.5" />
+          </Button>
+          {canCertify && d.statut === "en_attente" && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" title="Fixer le résultat" onClick={(e) => e.stopPropagation()}>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {Object.entries(outcomeLabels).map(([k, v]) => (
+                  <DropdownMenuItem key={k} onClick={(e) => { e.stopPropagation(); handleSetOutcome(d.id, k); }}>{v}</DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       ),
     },
   ];
@@ -213,10 +239,14 @@ export default function Decisions() {
                     </div>
                     <div className="space-y-2">
                       <Label>Statut</Label>
-                      <Select value={form.statut} onValueChange={(v) => setForm({ ...form, statut: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>{Object.entries(statutLabels).map(([k, v]) => (<SelectItem key={k} value={k}>{v}</SelectItem>))}</SelectContent>
-                      </Select>
+                      {canCertify ? (
+                        <Select value={form.statut} onValueChange={(v) => setForm({ ...form, statut: v })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>{Object.entries(statutLabels).map(([k, v]) => (<SelectItem key={k} value={k}>{v}</SelectItem>))}</SelectContent>
+                        </Select>
+                      ) : (
+                        <p className="text-sm text-muted-foreground pt-2">En attente — le président fixera le résultat.</p>
+                      )}
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
@@ -246,7 +276,7 @@ export default function Decisions() {
       </div>
 
       {/* Stats cliquables (filtrent le statut) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {Object.entries(statutLabels).map(([key, label]) => {
           const count = decisions.filter((d) => d.statut === key).length;
           const isActive = filterStatut === key;

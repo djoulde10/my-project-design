@@ -40,6 +40,12 @@ export default function ApiKeys() {
   const [open, setOpen] = useState(false);
   const [newKeyVisible, setNewKeyVisible] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", scopes: "read" });
+  // Full-access keys are reserved to organisation administrators (also enforced by the database).
+  const [isOrgAdmin, setIsOrgAdmin] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }).then(({ data }) => setIsOrgAdmin(data === true));
+  }, [user]);
 
   const fetchKeys = async () => {
     const { data } = await supabase
@@ -159,7 +165,7 @@ export default function ApiKeys() {
                         <SelectContent>
                           <SelectItem value="read">Lecture seule</SelectItem>
                           <SelectItem value="write">Lecture + Écriture</SelectItem>
-                          <SelectItem value="admin">Accès complet</SelectItem>
+                          {isOrgAdmin && <SelectItem value="admin">Accès complet</SelectItem>}
                         </SelectContent>
                       </Select>
                     </div>

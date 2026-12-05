@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { resolveAppUrl, resolveEmailTarget } from "../_shared/providers.ts";
+import { trustedMeetingUrl } from "../_shared/securityInputs.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -156,7 +157,10 @@ Deno.serve(async (req) => {
       const safeOrgan = escHtml(sess.organs?.name || "—");
       const safeCompany = escHtml(sess.companies?.nom || "GovBoard");
       const safeLocation = escHtml(sess.location);
-      const safeMeetingLink = safeUrl(sess.meeting_link);
+      // Only a link to a known videoconference service is e-mailed; any other stays behind sign-in.
+      const trustedMeeting = trustedMeetingUrl(sess.meeting_link, (Deno.env.get("MEETING_LINK_HOSTS") ?? "").split(","));
+      const safeMeetingLink = trustedMeeting ? escHtml(trustedMeeting) : "";
+      const hasHiddenMeetingLink = !trustedMeeting && !!String(sess.meeting_link ?? "").trim();
       const safeDate = escHtml(dateFmt);
       const safeLink = safeUrl(link);
       const subject = isReminder
@@ -180,6 +184,7 @@ Deno.serve(async (req) => {
           <p style="color:#4a5568;margin:0 0 8px;font-size:14px;"><strong>Date :</strong> ${safeDate}</p>
           ${sess.location ? `<p style="color:#4a5568;margin:0 0 8px;font-size:14px;"><strong>Lieu :</strong> ${safeLocation}</p>` : ''}
           ${safeMeetingLink ? `<p style="color:#4a5568;margin:0 0 8px;font-size:14px;"><strong>Visioconférence :</strong> <a href="${safeMeetingLink}" style="color:#1e3a5f;">${safeMeetingLink}</a></p>` : ''}
+          ${hasHiddenMeetingLink ? '<p style="color:#4a5568;margin:0 0 8px;font-size:14px;"><strong>Visioconférence :</strong> lien disponible dans la convocation en ligne</p>' : ''}
           <p style="color:#4a5568;margin:24px 0 24px;font-size:14px;line-height:1.6;">
             Vous êtes convoqué(e) à cette session. Cliquez ci-dessous pour consulter la convocation officielle et l'ordre du jour.
           </p>

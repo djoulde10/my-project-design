@@ -8,6 +8,13 @@
       "when": 1796085652933,
       "tag": "0000_secure_selected_access_and_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796478008558,
+      "tag": "0001_harden_suspension_grants_and_outcomes",
+      "breakpoints": true
     }
   ]
 }
