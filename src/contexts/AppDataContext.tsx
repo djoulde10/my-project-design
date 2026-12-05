@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -75,6 +75,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [version, setVersion] = useState(0);
   // Whose data the state above describes; undefined until the first load ends.
   const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
+  const loadedForRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,12 +89,15 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         setBranding(DEFAULT_BRANDING);
         setPrefs(EMPTY_PREFS);
         setQuality(null);
+        loadedForRef.current = null;
         setLoadedFor(null);
         setLoading(false);
         return;
       }
 
-      setLoading(true);
+      // A refresh for the account already shown stays silent, so the open
+      // page (and any form or dialog on it) is not replaced by a skeleton.
+      if (loadedForRef.current !== user.id) setLoading(true);
       const [{ data: profile }, { data: superRoles }, { data: member }] = await Promise.all([
         supabase.from("profiles").select("role_id, statut, company_id, roles(nom)").eq("id", user.id).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "super_admin"),
@@ -147,6 +151,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         couleur_sidebar: p.couleur_sidebar ?? null,
         couleur_carte: p.couleur_carte ?? null,
       } : EMPTY_PREFS);
+      loadedForRef.current = user.id;
       setLoadedFor(user.id);
       setLoading(false);
     }

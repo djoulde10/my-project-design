@@ -32,6 +32,7 @@
 # App state
 
 - `useAppData().loading` stays true until the loaded data belongs to the signed-in user, so route guards never decide access from the previous empty state.
+- A repeated auth event for the same account keeps the same `user` object and refreshes app data silently, so returning to the tab (file picker, token refresh) never swaps an open page or dialog for the skeleton.
 
 # Transcription
 
