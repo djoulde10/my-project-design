@@ -2301,6 +2301,10 @@ export type Database = {
       }
     }
     Functions: {
+      action_open_to_caller: {
+        Args: { _decision_id: string }
+        Returns: boolean
+      }
       check_entity_permission: {
         Args: {
           _action: string
@@ -2308,6 +2312,19 @@ export type Database = {
           _entity_type: string
           _user_id: string
         }
+        Returns: boolean
+      }
+      company_directory: {
+        Args: { _active_only?: boolean }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+        }[]
+      }
+      company_uses_role: { Args: { _role_id: string }; Returns: boolean }
+      direction_restricted: {
+        Args: Record<PropertyKey, never>
         Returns: boolean
       }
       get_user_permissions: {
@@ -2324,6 +2341,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_company_colleague: { Args: { _user_id: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       mark_convocation_viewed: { Args: { _token: string }; Returns: Json }
@@ -2350,6 +2368,10 @@ export type Database = {
           _title: string
         }
         Returns: Json
+      }
+      session_open_to_caller: {
+        Args: { _session_id: string }
+        Returns: boolean
       }
       update_company_colors: {
         Args: {

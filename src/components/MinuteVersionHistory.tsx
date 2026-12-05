@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -62,10 +63,7 @@ export default function MinuteVersionHistory({
     const userIds = [...new Set((data ?? []).map((v: any) => v.modified_by).filter(Boolean))];
     let profileMap: Record<string, string> = {};
     if (userIds.length > 0) {
-      const { data: profiles } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", userIds);
+      const { data: profiles } = await fetchCompanyDirectory();
       profileMap = Object.fromEntries((profiles ?? []).map((p: any) => [p.id, p.full_name || "Utilisateur"]));
     }
 

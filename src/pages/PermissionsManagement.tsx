@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchCompanyDirectory, withDirectoryNames } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -28,11 +29,11 @@ export default function PermissionsManagement() {
 
   const fetchAll = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("entity_permissions")
-      .select("*, profiles:user_id(full_name)")
-      .order("created_at", { ascending: false });
-    setPermissions(data ?? []);
+    const [{ data }, directory] = await Promise.all([
+      supabase.from("entity_permissions").select("*").order("created_at", { ascending: false }),
+      fetchCompanyDirectory(),
+    ]);
+    setPermissions(withDirectoryNames(data ?? [], directory.data));
     setLoading(false);
   };
 

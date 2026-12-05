@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import DOMPurify from "dompurify";
+import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -55,10 +56,7 @@ export default function CommentThread({ entityType, entityId }: CommentThreadPro
     if (!data) return;
 
     const userIds = [...new Set((data as any[]).map((c: any) => c.user_id))];
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", userIds);
+    const { data: profiles } = await fetchCompanyDirectory();
 
     const profileMap = new Map((profiles || []).map((p) => [p.id, p.full_name || "Utilisateur"]));
 
@@ -112,9 +110,7 @@ export default function CommentThread({ entityType, entityId }: CommentThreadPro
   }, [entityId, entityType, fetchComments]);
 
   useEffect(() => {
-    supabase
-      .from("profiles")
-      .select("id, full_name")
+    fetchCompanyDirectory()
       .then(({ data }) => setUsers((data || []).map((p) => ({ id: p.id, full_name: p.full_name || "Utilisateur" }))));
   }, []);
 

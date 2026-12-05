@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -188,7 +189,7 @@ export default function AuditLog() {
       setLoading(true);
       const [logsRes, profilesRes] = await Promise.all([
         supabase.from("audit_log").select("*").order("created_at", { ascending: false }).limit(2000),
-        supabase.from("profiles").select("id, full_name"),
+        fetchCompanyDirectory(),
       ]);
       const map: Record<string, string> = {};
       (profilesRes.data ?? []).forEach((p) => { map[p.id] = p.full_name ?? "Utilisateur inconnu"; });

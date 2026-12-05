@@ -10,6 +10,9 @@
 - Rules about who may set a value (resolution outcome by a `valider_pv` holder, API key scopes within the creator's rights, no self-grant, no self member activation) live in database triggers and restrictive policies, so the public API and direct requests obey them too.
 - Model calls receive caller text only as user-role data, and branding or page context only from server-side records or allowlists (`_shared/securityInputs.ts`), so a request cannot write instructions.
 - Service-role writes check every referenced id against the caller's company (`TENANT_REFERENCES`); where a table policy already expresses the right, the function writes with the caller's client instead.
+- `has_role`, `is_super_admin`, `is_platform_admin` and `has_admin_capability` only return true for an active profile, so suspending an account removes its administrator rights in every policy at once.
+- The « Membre de la Direction » limit to audit-committee material is a restrictive read policy (`session_open_to_caller`, `action_open_to_caller`), not a screen filter, so direct requests obey it.
+- Full `profiles` rows are readable only by the owner, user managers and platform admins; screens that show a colleague's name read `company_directory()` through `src/lib/companyDirectory.ts`, and policies test colleagues with `is_company_colleague` / `company_uses_role`.
 - Convocation e-mails link only to allowlisted videoconference hosts (`trustedMeetingUrl`, extendable with `MEETING_LINK_HOSTS`), so a session editor cannot mail arbitrary links.
 
 # Portability

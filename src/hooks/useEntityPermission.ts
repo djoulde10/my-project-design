@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { fetchCompanyDirectory, withDirectoryNames } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
@@ -60,12 +61,11 @@ export function useEntityPermissions(entityType: EntityType, entityId: string | 
   const fetchPermissions = useCallback(async () => {
     if (!entityId) { setPermissions([]); setLoading(false); return; }
     setLoading(true);
-    const { data } = await supabase
-      .from("entity_permissions")
-      .select("*, profiles:user_id(full_name, avatar_url)")
-      .eq("entity_type", entityType)
-      .eq("entity_id", entityId);
-    setPermissions(data ?? []);
+    const [{ data }, directory] = await Promise.all([
+      supabase.from("entity_permissions").select("*").eq("entity_type", entityType).eq("entity_id", entityId),
+      fetchCompanyDirectory(),
+    ]);
+    setPermissions(withDirectoryNames(data ?? [], directory.data));
     setLoading(false);
   }, [entityType, entityId]);
 

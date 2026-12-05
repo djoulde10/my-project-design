@@ -60,10 +60,11 @@ export default function ConflictOfInterest() {
   };
 
   const updateStatus = async (id: string, status: string) => {
-    await supabase.from("conflict_of_interests").update({
+    const { error } = await supabase.from("conflict_of_interests").update({
       status,
       resolved_at: status !== "active" ? new Date().toISOString() : null,
     }).eq("id", id);
+    if (error) showError(error, "Impossible de modifier ce conflit d'intérêts");
     fetchAll();
   };
 

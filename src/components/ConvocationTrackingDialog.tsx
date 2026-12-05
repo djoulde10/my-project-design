@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export default function ConvocationTrackingDialog({ open, onOpenChange, sessionI
       return;
     }
     const userIds = [...new Set(((data ?? []) as any[]).map((r) => r.user_id))];
-    const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", userIds);
+    const { data: profiles } = await fetchCompanyDirectory();
     const nameMap = new Map((profiles ?? []).map((p: any) => [p.id, p.full_name]));
     setRows(((data ?? []) as any[]).map((r) => ({ ...r, full_name: nameMap.get(r.user_id) || "—" })));
     setLoading(false);

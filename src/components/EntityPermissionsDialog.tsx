@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useCompanyId } from "@/hooks/useCompanyId";
@@ -38,7 +39,7 @@ export default function EntityPermissionsDialog({ open, onOpenChange, entityType
 
   useEffect(() => {
     if (!open) return;
-    supabase.from("profiles").select("id, full_name").eq("statut", "actif").then(({ data }) => {
+    fetchCompanyDirectory(true).then(({ data }) => {
       setProfiles(data ?? []);
     });
   }, [open]);

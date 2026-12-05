@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -63,10 +64,7 @@ export default function Approvals() {
       // Fetch requester names
       const ids = [...new Set(data.map(r => r.requested_by).filter(Boolean))];
       if (ids.length > 0) {
-        const { data: profs } = await supabase
-          .from("profiles")
-          .select("id, full_name")
-          .in("id", ids);
+        const { data: profs } = await fetchCompanyDirectory();
         const map: Record<string, string> = {};
         (profs ?? []).forEach((p: any) => { map[p.id] = p.full_name || "Utilisateur"; });
         setProfiles(map);
