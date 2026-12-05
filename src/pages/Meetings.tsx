@@ -31,6 +31,7 @@ import { useCompanyId } from "@/hooks/useCompanyId";
 import { usePresidentOrganRestriction } from "@/hooks/usePresidentOrganRestriction";
 import { useRealtimeTables } from "@/hooks/useRealtimeTable";
 import { useRecording, formatDuration } from "@/contexts/RecordingContext";
+import { clearPendingImport, readPendingImport, savePendingImport, type PendingAudioImport } from "@/lib/pendingAudioImport";
 import { applyOptimization, chunkSegments, dialogueFromSegments, type BatchResult } from "@/lib/transcriptOptimize";
 
 // PV status helpers
@@ -80,6 +81,10 @@ export default function Meetings() {
   const [pvMode, setPvMode] = useState<"professionnel" | "simplifie">("professionnel");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [uploadTranscribing, setUploadTranscribing] = useState(false);
+  // Size in Mo of the recording being sent; null when no upload is running.
+  const [uploadingSize, setUploadingSize] = useState<number | null>(null);
+  // A stored recording whose minutes were never produced (page closed, app switched).
+  const [resumable, setResumable] = useState<PendingAudioImport | null>(null);
   const [transcriptionLang, setTranscriptionLang] = useState("fra");
 
   // Processing states
@@ -144,6 +149,9 @@ export default function Meetings() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
+  // An import interrupted earlier on this device can be resumed.
+  useEffect(() => { setResumable(readPendingImport(companyId)); }, [companyId]);
+
   // Realtime: instantly reflect PV creation, edits, validations and publications
   useRealtimeTables(["minutes", "sessions", "meeting_ai_analysis"], fetchAll);
 
@@ -178,6 +186,7 @@ export default function Meetings() {
     segments: { speaker: string; timecode: string; text: string }[] = [],
     templateId: string = selectedTemplateId,
     optimized = false,
+    mode: "professionnel" | "simplifie" = pvMode,
   ) => {
     setGenerating(true);
     try {
@@ -192,7 +201,7 @@ export default function Meetings() {
           meetingTitle: title || `Réunion du ${new Date().toLocaleDateString("fr-FR")}`,
           meetingDate: new Date().toLocaleDateString("fr-FR"),
           templateContent,
-          mode: pvMode,
+          mode,
           sessionId: sessionId || undefined,
           orgName: branding.platform_name || branding.nom,
           orgLogoUrl: branding.logo_url,
@@ -208,8 +217,10 @@ export default function Meetings() {
       setTranscriptOptimized(optimized);
       setShowTranscript(false);
       showSuccess("pv_generated");
+      return true;
     } catch (e: any) {
       showError(e, "Impossible de générer le procès-verbal");
+      return false;
     } finally {
       setGenerating(false);
     }
@@ -306,17 +317,52 @@ export default function Meetings() {
 
     const safeTitle = newTitle.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) || "reunion";
     const extension = (uploadedFile.name.split(".").pop() || "mp3").replace(/[^A-Za-z0-9]/g, "").slice(0, 8) || "mp3";
-    const fileName = `${companyId}/${Date.now()}_${safeTitle}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from("meeting-audio").upload(fileName, uploadedFile);
-    if (uploadError) {
-      showError(uploadError, "Impossible de téléverser le fichier audio");
-      return;
-    }
+    const job: PendingAudioImport = {
+      path: `${companyId}/${Date.now()}_${safeTitle}.${extension}`,
+      title: newTitle,
+      sessionId: newSessionId,
+      templateId: selectedTemplateId,
+      language: transcriptionLang,
+      mode: pvMode,
+      savedAt: Date.now(),
+    };
 
+    // Sending a long recording from a phone can take minutes: say so at once.
+    setUploadingSize(Math.max(1, Math.round(uploadedFile.size / (1024 * 1024))));
+    const release = await keepScreenAwake();
+    try {
+      const { error: uploadError } = await supabase.storage.from("meeting-audio").upload(job.path, uploadedFile);
+      if (uploadError) {
+        showError(uploadError, "Impossible de téléverser le fichier audio");
+        return;
+      }
+      // From here the file is safe: an interruption can be resumed without sending it again.
+      savePendingImport(job);
+      setUploadingSize(null);
+      await transcribeStoredAudio(job);
+    } finally {
+      setUploadingSize(null);
+      release();
+      resetForm();
+    }
+  };
+
+  // The phone must not fall asleep in the middle of a long import.
+  const keepScreenAwake = async (): Promise<() => void> => {
+    try {
+      const lock = await (navigator as any).wakeLock?.request?.("screen");
+      return () => { lock?.release?.().catch(() => {}); };
+    } catch {
+      return () => {};
+    }
+  };
+
+  // Transcribes a recording already stored, then drafts the minutes.
+  const transcribeStoredAudio = async (job: PendingAudioImport) => {
+    setResumable(null);
     showInfo("Transcription en cours…");
     setUploadTranscribing(true);
     try {
-      // The recording is already stored: the server reads it from there, so long meetings are not re-sent.
       const { data: { session: _authSession } } = await supabase.auth.getSession();
       const _accessToken = _authSession?.access_token;
       if (!_accessToken) { throw new Error("Vous devez être connecté."); }
@@ -329,25 +375,32 @@ export default function Meetings() {
             Authorization: `Bearer ${_accessToken}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ path: fileName, language_code: transcriptionLang, session_id: newSessionId || null }),
+          body: JSON.stringify({ path: job.path, language_code: job.language, session_id: job.sessionId || null }),
         }
       );
       if (!tRes.ok) {
         const err = await tRes.json().catch(() => ({}));
+        // The stored file is gone or out of reach: nothing left to resume.
+        if (tRes.status === 403 || tRes.status === 404) clearPendingImport();
         throw new Error(typeof err.error === "string" ? err.error : "La transcription a échoué");
       }
       const transcriptionData = await tRes.json();
       // Speaker-by-speaker text for the minutes; plain text when no voice could be separated.
       const transcriptionText = transcriptionData.dialogue || transcriptionData.text || "";
-      if (!transcriptionText.trim()) throw new Error("Aucune parole n'a été détectée dans ce fichier.");
+      if (!transcriptionText.trim()) {
+        clearPendingImport();
+        throw new Error("Aucune parole n'a été détectée dans ce fichier.");
+      }
       setUploadTranscribing(false);
       showInfo("Transcription terminée", "Génération du PV en cours…");
-      await generateAndPreview(transcriptionText, newTitle, newSessionId, transcriptionData.segments ?? []);
+      const drafted = await generateAndPreview(transcriptionText, job.title, job.sessionId, transcriptionData.segments ?? [], job.templateId, false, job.mode);
+      if (drafted) clearPendingImport();
     } catch (e: any) {
       showError(e, "Impossible de transcrire le fichier audio");
     } finally {
       setUploadTranscribing(false);
-      resetForm();
+      // Still stored after a failure: offer to try again.
+      setResumable(readPendingImport(companyId));
     }
   };
 
@@ -1006,13 +1059,39 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
       </Card>
       )}
 
-      {(uploadTranscribing || generating) && (
-        <Card className="border-primary/20 bg-primary/5">
+      {(uploadingSize !== null || uploadTranscribing || generating) && (
+        <Card className="border-primary/20 bg-primary/5" role="status">
           <CardContent className="p-4 flex items-center gap-3">
-            <Loader2 className="w-5 h-5 animate-spin text-primary" />
-            <span className="text-sm font-medium">
-              {uploadTranscribing ? "Transcription de l'audio en cours..." : "Génération du procès-verbal par l'IA..."}
-            </span>
+            <Loader2 className="w-5 h-5 animate-spin text-primary shrink-0" />
+            <div className="text-sm">
+              <p className="font-medium">
+                {uploadingSize !== null
+                  ? `Étape 1/3 — Envoi du fichier audio (${uploadingSize} Mo)…`
+                  : uploadTranscribing
+                    ? "Étape 2/3 — Transcription de l'audio en cours…"
+                    : "Étape 3/3 — Génération du procès-verbal par l'IA…"}
+              </p>
+              <p className="text-muted-foreground">
+                Cela peut prendre plusieurs minutes. Gardez cette page ouverte jusqu'à l'affichage du PV.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {resumable && uploadingSize === null && !uploadTranscribing && !generating && (
+        <Card className="border-warning/30 bg-warning/5">
+          <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-sm">
+              <p className="font-medium">L'import « {resumable.title} » n'a pas été terminé</p>
+              <p className="text-muted-foreground">Le fichier audio est bien enregistré. Vous pouvez reprendre sans le renvoyer.</p>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <Button variant="outline" size="sm" onClick={() => { clearPendingImport(); setResumable(null); }}>Ignorer</Button>
+              <Button size="sm" onClick={() => transcribeStoredAudio(resumable)}>
+                <Wand2 className="w-4 h-4 mr-2" />Reprendre la transcription
+              </Button>
+            </div>
           </CardContent>
         </Card>
       )}

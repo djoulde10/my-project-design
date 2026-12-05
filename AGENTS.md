@@ -38,4 +38,5 @@
 
 - Uploaded recordings are transcribed from their storage path through a short-lived link created with the caller's rights, so meeting length is not bound by request size; `transcribe-audio` falls back to reading the stored file itself when the link fails, and still accepts a form upload so already-published screens keep working.
 - Speaker turns, timecodes and recogniser key terms are built in `supabase/functions/_shared/transcript.ts`; the minutes writer receives speakers without times and its output passes `stripTimecodes`, so no recording time reaches a PV or summary.
+- Once a recording is stored, its import job is kept on the device (`src/lib/pendingAudioImport.ts`) until the minutes draft exists, so an interrupted import resumes from the stored file instead of a new upload.
 - Transcript correction runs in `optimize-transcript` on small batches the browser sends in turn, so a long meeting never hits a request time limit; the server keeps a corrected turn only if `acceptCorrection` passes and names a voice only after a directory member, so the model cannot rewrite or invent speech.
