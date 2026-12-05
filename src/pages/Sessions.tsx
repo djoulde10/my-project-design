@@ -74,6 +74,7 @@ export default function Sessions() {
   const [editAgendaDrafts, setEditAgendaDrafts] = useState<AgendaItemDraft[]>([]);
   const [deletedAgendaIds, setDeletedAgendaIds] = useState<string[]>([]);
   const [editSaving, setEditSaving] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   // Validation dialog state
   const [validationSession, setValidationSession] = useState<any | null>(null);
@@ -170,6 +171,10 @@ export default function Sessions() {
   };
 
   const handleCreate = async () => {
+    if (creating) return;
+    setCreating(true);
+    const failedFiles: string[] = [];
+    try {
     const payload: any = {
       ...form,
       meeting_link: form.meeting_link || null,
@@ -200,6 +205,7 @@ export default function Sessions() {
       for (const file of draft.files) {
         const filePath = `${companyId}/${session.id}/${agendaItem.id}/${Date.now()}_${file.name}`;
         const { error: upErr } = await supabase.storage.from("session-documents").upload(filePath, file);
+        if (upErr) failedFiles.push(file.name);
         if (!upErr) {
           await supabase.from("documents").insert([{
             session_id: session.id,
@@ -222,11 +228,15 @@ export default function Sessions() {
     }
 
     showSuccess("session_created");
+    if (failedFiles.length > 0) showError(null, `Pièces jointes non envoyées : ${failedFiles.join(", ")}. Ajoutez-les de nouveau depuis la session.`);
     setOpen(false);
     setForm({ organ_id: "", title: "", session_type: "ordinaire", session_date: "", location: "", is_virtual: false, meeting_link: "" });
     setAgendaDrafts([]);
     setConvocationText(null);
     refreshSessions();
+    } finally {
+      setCreating(false);
+    }
   };
 
   const toggleSessionDetails = async (sessionId: string) => {
@@ -399,6 +409,7 @@ export default function Sessions() {
           for (const file of draft.files) {
             const filePath = `${companyId}/${editingSession.id}/${agendaItem.id}/${Date.now()}_${file.name}`;
             const { error: upErr } = await supabase.storage.from("session-documents").upload(filePath, file);
+            if (upErr) showError(upErr, `Pièce jointe non envoyée : ${file.name}`);
             if (!upErr) {
               await supabase.from("documents").insert([{
                 session_id: editingSession.id,
@@ -771,7 +782,9 @@ export default function Sessions() {
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setOpen(false)}>Annuler</Button>
-              <Button onClick={handleCreate} disabled={!form.organ_id || !form.title || !form.session_date || !form.location || agendaDrafts.filter(d => d.title).length === 0 || !convocationText}>Créer</Button>
+              <Button onClick={handleCreate} disabled={!form.organ_id || !form.title || !form.session_date || !form.location || agendaDrafts.filter(d => d.title).length === 0 || !convocationText || creating}>
+                {creating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Création en cours…</> : "Créer"}
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
