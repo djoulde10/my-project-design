@@ -86,6 +86,40 @@ Sans Docker : renseigner les trois variables `VITE_…` dans `.env`, lancer
 `npm ci && npm run build`, puis servir le dossier `dist/` en renvoyant toute
 adresse inconnue vers `index.html` (voir `deploy/nginx.conf`).
 
+### Netlify : déployer uniquement main
+
+Le fichier `netlify.toml` annule les déploiements de branches secondaires et
+les aperçus de demandes de fusion. Seul le contexte de production sur la
+branche `main` est autorisé. Une seconde vérification avant compilation
+bloque aussi les autres branches lorsque Netlify contourne le contrôle
+initial (par exemple avec un build hook).
+
+Sur `main`, les modifications limitées à la documentation, aux tests, aux
+migrations et aux fonctions serveur ne relancent pas l'application web.
+Les fichiers de l'interface, les dépendances, la configuration et les chemins
+inconnus relancent la compilation. Sans historique de comparaison utilisable,
+la compilation est conservée par prudence. Les fonctions et migrations
+restent à déployer séparément lorsqu'elles changent.
+
+**À régler une fois dans le compte Netlify** (ces options ne sont pas
+définissables dans `netlify.toml`) :
+
+1. Ouvrir **Project configuration → Build & deploy → Continuous deployment →
+   Branches and deploy contexts** (le libellé peut varier selon l'interface).
+2. Choisir **Production branch : main**.
+3. Choisir **Branch deploys : None**.
+4. Désactiver **Deploy Previews**.
+5. Supprimer les build hooks inutilisés : ceux-ci contournent le contrôle
+   initial et peuvent donc relancer inutilement la production sur `main`.
+
+Cette configuration doit être présente sur `main` pour s'appliquer à la
+production. Les branches anciennes doivent aussi recevoir cette
+configuration ou être désactivées dans Netlify. Les anciens déploiements
+déjà publiés ne sont pas supprimés par cette règle. Une publication manuelle
+de fichiers ou un autre site Netlify ne sont pas contrôlés par ce fichier.
+La consommation réelle se vérifie dans **Usage & billing** ; le nombre de
+commits ne permet pas à lui seul de mesurer les crédits utilisés.
+
 ### 6. Réglages à refaire à la main
 
 Ils ne sont ni dans le code ni dans l'export :

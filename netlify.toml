@@ -1,0 +1,11 @@
+[build]
+  command = "node ./deploy/netlify-build.mjs --build"
+  publish = "dist"
+  ignore = "node ./deploy/netlify-build.mjs --ignore"
+
+# Early cancellation, in addition to the branch/context check in the script.
+[context.deploy-preview]
+  ignore = "exit 0"
+
+[context.branch-deploy]
+  ignore = "exit 0"

@@ -23,6 +23,7 @@
 - Frontend backend URLs derive from `VITE_SUPABASE_URL`, not from the project id, so a self-hosted domain works.
 - `lovable-tagger` is loaded optionally in `vite.config.ts` so removing the package does not break the build.
 - Self-hosting material lives in `deploy/`; update `deploy/.env.example` and `deploy/README.md` whenever a function reads a new secret.
+- Netlify's shared skip/build guard rejects non-production deploys to resist hook bypasses.
 
 # Design system
 

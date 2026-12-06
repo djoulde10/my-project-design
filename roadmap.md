@@ -1,3 +1,9 @@
+# Déploiements Netlify
+
+- [x] Réserver la publication à la production sur main et ignorer les modifications sans impact web.
+- [x] Vérifier les règles par des tests (17 scénarios réussis).
+- [ ] Confirmer main comme branche de production, désactiver branches et aperçus dans Netlify — accès au compte Netlify requis.
+
 # Identité de la plateforme
 
 - [x] Retirer les métadonnées Lovable et la mention visible dans les paramètres.
