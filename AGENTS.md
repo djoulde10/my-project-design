@@ -43,3 +43,7 @@
 - Speaker turns, timecodes and recogniser key terms are built in `supabase/functions/_shared/transcript.ts`; the minutes writer receives speakers without times and its output passes `stripTimecodes`, so no recording time reaches a PV or summary.
 - Once a recording is stored, its import job is kept on the device (`src/lib/pendingAudioImport.ts`) until the minutes draft exists, so an interrupted import resumes from the stored file instead of a new upload.
 - Transcript correction runs in `optimize-transcript` on small batches the browser sends in turn, so a long meeting never hits a request time limit; the server keeps a corrected turn only if `acceptCorrection` passes and names a voice only after a directory member, so the model cannot rewrite or invent speech.
+
+# Minutes templates
+
+- A template is stored as its own cleaned HTML (`_shared/templateStructure.ts`, no model call) and loaded by id in `generate-pv`, so the PV reproduces it block by block with no branding header.

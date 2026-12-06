@@ -17,7 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Plus, Mic, MicOff, Upload, FileText, Download, Loader2, Volume2, BookOpen, Trash2, Eye, Wand2, Pause, Play, Square,
-  ClipboardCheck, History, Edit, Save, FileDown, CheckCircle2, Brain, MessageSquare, Shield, Send, Sparkles, RefreshCw
+  ClipboardCheck, History, Edit, Save, FileDown, CheckCircle2, Brain, MessageSquare, Shield, Send, Sparkles, RefreshCw, AlertTriangle
 } from "lucide-react";
 import MinuteVersionHistory from "@/components/MinuteVersionHistory";
 import EntityPermissionsDialog from "@/components/EntityPermissionsDialog";
@@ -32,6 +32,7 @@ import { usePresidentOrganRestriction } from "@/hooks/usePresidentOrganRestricti
 import { useRealtimeTables } from "@/hooks/useRealtimeTable";
 import { useRecording, formatDuration } from "@/contexts/RecordingContext";
 import { clearPendingImport, readPendingImport, savePendingImport, type PendingAudioImport } from "@/lib/pendingAudioImport";
+import { isTemplateHtml, templateOutline } from "../../supabase/functions/_shared/templateStructure";
 import { applyOptimization, chunkSegments, dialogueFromSegments, type BatchResult } from "@/lib/transcriptOptimize";
 
 // PV status helpers
@@ -117,6 +118,12 @@ export default function Meetings() {
   const [templateName, setTemplateName] = useState("");
   const [templateFile, setTemplateFile] = useState<File | null>(null);
   const [parsingTemplate, setParsingTemplate] = useState(false);
+  const [reparsingId, setReparsingId] = useState<string | null>(null);
+  const [previewTemplate, setPreviewTemplate] = useState<any | null>(null);
+  // How the generated minutes compare with the selected template's section titles.
+  const [templateCheck, setTemplateCheck] = useState<{ name: string; sections: number; missing: string[] } | null>(null);
+  // Only a template whose document was read can be followed exactly.
+  const readyTemplates = templates.filter((t) => isTemplateHtml(t.extracted_content));
 
   // Version history
   const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
@@ -190,17 +197,17 @@ export default function Meetings() {
   ) => {
     setGenerating(true);
     try {
-      let templateContent = "";
-      if (templateId) {
-        const tpl = templates.find((t) => t.id === templateId);
-        if (tpl?.extracted_content) templateContent = tpl.extracted_content;
+      const tpl = templateId ? templates.find((t) => t.id === templateId) : null;
+      const usableTemplate = tpl && isTemplateHtml(tpl.extracted_content) ? tpl : null;
+      if (tpl && !usableTemplate) {
+        showInfo("Modèle non appliqué", `« ${tpl.name} » doit être réanalysé dans « Modèles de PV ». Le PV est rédigé sans modèle.`);
       }
       const { data: pvData, error: pvError } = await supabase.functions.invoke("generate-pv", {
         body: {
           transcription,
           meetingTitle: title || `Réunion du ${new Date().toLocaleDateString("fr-FR")}`,
           meetingDate: new Date().toLocaleDateString("fr-FR"),
-          templateContent,
+          templateId: usableTemplate?.id,
           mode,
           sessionId: sessionId || undefined,
           orgName: branding.platform_name || branding.nom,
@@ -208,8 +215,14 @@ export default function Meetings() {
           orgColor: branding.couleur_principale,
         },
       });
-      if (pvError) throw new Error(pvError.message);
+      if (pvError) {
+        const details = await (pvError as any).context?.json?.().catch(() => null);
+        throw new Error(details?.error || pvError.message);
+      }
       const generatedPV = pvData?.pv || "";
+      setTemplateCheck(usableTemplate && pvData?.templateCheck
+        ? { name: usableTemplate.name, sections: pvData.templateCheck.sections ?? 0, missing: pvData.templateCheck.missing ?? [] }
+        : null);
       // Show in editor for review
       setPendingPV({ content: generatedPV, sessionId, title, templateId });
       setPendingPVContent(generatedPV);
@@ -644,11 +657,15 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
         .select()
         .single();
       if (insErr || !tpl) throw new Error(insErr?.message);
-      const { data: parseData, error: parseErr } = await supabase.functions.invoke("parse-template", {
-        body: { templateId: tpl.id },
-      });
-      if (parseErr) console.error("Parse error:", parseErr);
-      showInfo("Modèle importé", parseData?.content ? "Structure analysée avec succès." : "Importé sans analyse.");
+      try {
+        const sections = await analyseTemplate(tpl.id);
+        showInfo("Modèle importé", `${sections} rubrique${sections > 1 ? "s" : ""} repérée${sections > 1 ? "s" : ""}. Le PV suivra ce modèle à l'identique.`);
+      } catch (parseError) {
+        // An unreadable file is not kept: it could never be followed.
+        await supabase.from("meeting_templates").delete().eq("id", tpl.id);
+        await supabase.storage.from("pv-templates").remove([filePath]);
+        throw parseError;
+      }
       setTemplateOpen(false);
       setTemplateName("");
       setTemplateFile(null);
@@ -660,7 +677,31 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
     }
   };
 
-  const deleteTemplate = async (id: string, filePath: string) => {
+  // Reads the stored file again and returns the number of section titles found.
+  const analyseTemplate = async (id: string) => {
+    const { data, error } = await supabase.functions.invoke("parse-template", { body: { templateId: id } });
+    if (error) {
+      const details = await (error as any).context?.json?.().catch(() => null);
+      throw new Error(details?.error || "Le modèle n'a pas pu être analysé.");
+    }
+    return Array.isArray(data?.sections) ? data.sections.length : 0;
+  };
+
+  const reanalyseTemplate = async (id: string) => {
+    setReparsingId(id);
+    try {
+      await analyseTemplate(id);
+      showInfo("Modèle réanalysé", "Le PV suivra ce modèle à l'identique.");
+      fetchAll();
+    } catch (e: any) {
+      showError(e, "Impossible de réanalyser le modèle");
+    } finally {
+      setReparsingId(null);
+    }
+  };
+
+  const deleteTemplate = async (id: string, filePath: string, name: string) => {
+    if (!window.confirm(`Supprimer le modèle « ${name} » ?`)) return;
     await supabase.storage.from("pv-templates").remove([filePath]);
     await supabase.from("meeting_templates").delete().eq("id", id);
     showSuccess("deleted");
@@ -693,6 +734,33 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                   {sessions.map((s) => <SelectItem key={s.id} value={s.id}>{s.title} {s.organs?.type === "comite_audit" ? "(Comité d'Audit)" : "(CA)"}</SelectItem>)}
                 </SelectContent>
               </Select>
+            </CardContent>
+          </Card>
+        )}
+
+        {templateCheck && (
+          <Card className={templateCheck.missing.length ? "border-warning/30 bg-warning/10" : "border-success/30 bg-success/10"}>
+            <CardContent className="p-4 flex items-start gap-3 text-sm">
+              {templateCheck.missing.length
+                ? <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-warning" />
+                : <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-success" />}
+              <div className="space-y-1">
+                <p className="font-medium">Modèle suivi : {templateCheck.name}</p>
+                {templateCheck.missing.length === 0 ? (
+                  <p className="text-muted-foreground">
+                    Les {templateCheck.sections} rubriques du modèle figurent dans le PV, dans la présentation du modèle.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-muted-foreground">
+                      {templateCheck.missing.length} rubrique{templateCheck.missing.length > 1 ? "s" : ""} du modèle sur {templateCheck.sections} n'apparai{templateCheck.missing.length > 1 ? "ssent" : "t"} pas mot pour mot. C'est normal pour les points propres à une ancienne réunion ; sinon, ajoutez-les avant d'enregistrer.
+                    </p>
+                    <ul className="list-disc pl-5">
+                      {templateCheck.missing.slice(0, 8).map((title) => <li key={title}>{title}</li>)}
+                    </ul>
+                  </>
+                )}
+              </div>
             </CardContent>
           </Card>
         )}
@@ -1003,13 +1071,13 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
               Générer le PV
             </Button>
 
-            {templates.length > 0 && (
+            {readyTemplates.length > 0 && (
               <Select value={selectedTemplateId} onValueChange={setSelectedTemplateId}>
                 <SelectTrigger className="w-[200px]">
                   <SelectValue placeholder="Modèle (optionnel)" />
                 </SelectTrigger>
                 <SelectContent>
-                  {templates.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
+                  {readyTemplates.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
@@ -1143,7 +1211,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                     <Select value={selectedTemplateId} onValueChange={setSelectedTemplateId}>
                       <SelectTrigger><SelectValue placeholder="Aucun modèle" /></SelectTrigger>
                       <SelectContent>
-                        {templates.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
+                        {readyTemplates.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   </div>
@@ -1356,7 +1424,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
         <TabsContent value="templates" className="space-y-4">
           <div className="flex justify-between items-start">
             <p className="text-sm text-muted-foreground max-w-lg">
-              Importez des exemples de procès-verbaux pour que l'IA s'inspire de leur structure et style.
+              Importez le procès-verbal qui sert de référence. Lorsqu'un modèle est choisi, le PV reprend ses rubriques, leur ordre, ses formules et sa présentation à l'identique ; seul le contenu de la réunion change.
             </p>
             <Dialog open={templateOpen} onOpenChange={setTemplateOpen}>
                 <DialogTrigger asChild>
@@ -1370,15 +1438,18 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                     <Input value={templateName} onChange={(e) => setTemplateName(e.target.value)} placeholder="Ex: PV CA standard" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Fichier (PDF, DOCX, TXT)</Label>
-                    <Input type="file" accept=".pdf,.docx,.doc,.txt" onChange={(e) => setTemplateFile(e.target.files?.[0] || null)} />
+                    <Label>Fichier (Word .docx, PDF ou texte)</Label>
+                    <Input type="file" accept=".docx,.pdf,.txt" onChange={(e) => setTemplateFile(e.target.files?.[0] || null)} />
+                    <p className="text-xs text-muted-foreground">
+                      Le format Word (.docx) est recommandé : titres, tableaux, gras et alignements sont repris tels quels. Un PDF ne conserve que les titres, paragraphes et listes.
+                    </p>
                   </div>
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setTemplateOpen(false)}>Annuler</Button>
                   <Button onClick={uploadTemplate} disabled={!templateName || !templateFile || parsingTemplate}>
                     {parsingTemplate ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
-                    {parsingTemplate ? "Analyse en cours..." : "Importer"}
+                    {parsingTemplate ? "Lecture du modèle…" : "Importer"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -1391,31 +1462,74 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                 <CardContent className="p-8 text-center text-muted-foreground">
                   <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-40" />
                   <p>Aucun modèle importé</p>
-                  <p className="text-sm">Importez des exemples de PV pour améliorer la qualité de la génération.</p>
+                  <p className="text-sm">Importez votre PV de référence pour que chaque nouveau PV le suive à l'identique.</p>
                 </CardContent>
               </Card>
             ) : (
-              templates.map((t) => (
-                <Card key={t.id}>
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="font-medium">{t.name}</h3>
-                        <p className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString("fr-FR")}</p>
+              templates.map((t) => {
+                const ready = isTemplateHtml(t.extracted_content);
+                const sections = ready ? templateOutline(t.extracted_content) : [];
+                return (
+                  <Card key={t.id}>
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="font-medium truncate">{t.name}</h3>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(t.created_at).toLocaleDateString("fr-FR")}
+                            {ready && ` · ${sections.length} rubrique${sections.length > 1 ? "s" : ""}`}
+                          </p>
+                        </div>
+                        <Badge variant={ready ? "success" : "warning"}>{ready ? "Prêt" : "À réanalyser"}</Badge>
                       </div>
-                      <Badge variant={t.extracted_content ? "success" : "neutral"}>
-                        {t.extracted_content ? "Analysé" : "En attente"}
-                      </Badge>
-                    </div>
-                    {t.extracted_content && <p className="text-xs text-muted-foreground line-clamp-3">{t.extracted_content}</p>}
-                    <Button variant="ghost" size="sm" className="text-destructive w-full" onClick={() => deleteTemplate(t.id, t.file_path)}>
-                      <Trash2 className="w-4 h-4 mr-2" />Supprimer
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))
+                      {ready ? (
+                        sections.length > 0 && (
+                          <ol className="text-xs text-muted-foreground space-y-0.5 list-decimal pl-4">
+                            {sections.slice(0, 5).map((title, i) => <li key={i} className="truncate">{title}</li>)}
+                            {sections.length > 5 && <li className="list-none -ml-4">+ {sections.length - 5} autres</li>}
+                          </ol>
+                        )
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Ce modèle n'a pas encore été lu tel quel. Réanalysez-le pour que le PV le suive à l'identique.
+                        </p>
+                      )}
+                      <div className="flex flex-wrap gap-2">
+                        {ready && (
+                          <Button variant="outline" size="sm" className="flex-1" onClick={() => setPreviewTemplate(t)}>
+                            <Eye className="w-4 h-4 mr-2" />Aperçu
+                          </Button>
+                        )}
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => reanalyseTemplate(t.id)} disabled={reparsingId === t.id}>
+                          {reparsingId === t.id ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+                          Réanalyser
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-destructive" onClick={() => deleteTemplate(t.id, t.file_path, t.name)} aria-label={`Supprimer ${t.name}`}>
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
             )}
           </div>
+
+          <Dialog open={!!previewTemplate} onOpenChange={(open) => { if (!open) setPreviewTemplate(null); }}>
+            <DialogContent className="max-w-3xl">
+              <DialogHeader><DialogTitle>Modèle : {previewTemplate?.name}</DialogTitle></DialogHeader>
+              <p className="text-sm text-muted-foreground">
+                Voici le modèle tel qu'il sera suivi. Si une rubrique manque ou est mal placée, corrigez le fichier d'origine puis importez-le à nouveau.
+              </p>
+              <div
+                className="prose prose-sm max-w-none rounded-md border bg-card p-4 [&_table]:w-full [&_td]:border [&_td]:p-1.5 [&_th]:border [&_th]:p-1.5"
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(previewTemplate?.extracted_content || "", {
+                  ALLOWED_TAGS: ['p','br','strong','em','u','h1','h2','h3','h4','ul','ol','li','blockquote','table','thead','tbody','tr','th','td','sub','sup','hr'],
+                  ALLOWED_ATTR: ['style','colspan','rowspan'],
+                }) }}
+              />
+            </DialogContent>
+          </Dialog>
         </TabsContent>
       </Tabs>
 
