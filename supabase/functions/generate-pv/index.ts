@@ -4,7 +4,7 @@ import type {} from "../_shared/ai-gateway/models.d.ts";
 import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
 import { stripTimecodes } from "../_shared/transcript.ts";
 import { safeBrandName, safeHexColor, safeImageUrl } from "../_shared/securityInputs.ts";
-import { isTemplateHtml, missingTemplateSections, templateOutline } from "../_shared/templateStructure.ts";
+import { isTemplateHtml, missingTemplateSections, restoreTemplateImages, splitTemplateImages, templateOutline } from "../_shared/templateStructure.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,6 +72,13 @@ serve(async (req) => {
     }
     // The document itself (HTML blocks) is followed block by block; an older prose description only guides the style.
     const exactTemplate = isTemplateHtml(templateContent);
+    // The writer only sees a marker per picture; the pictures themselves are put back afterwards, untouched.
+    let templateImages: string[] = [];
+    if (exactTemplate) {
+      const split = splitTemplateImages(templateContent);
+      templateContent = split.html;
+      templateImages = split.images;
+    }
 
     const pvMode = mode === "simplifie" ? "simplifie" : "professionnel";
 
@@ -173,7 +180,8 @@ MÉTHODE OBLIGATOIRE :
 6. Rubrique fixe du modèle sans information dans la transcription : conserve son titre à sa place et écris dessous une seule phrase sobre (« Néant. » ou « Point non abordé au cours de la séance. »). Ne supprime aucune rubrique fixe.
 7. N'AJOUTE RIEN que le modèle ne prévoit : aucune rubrique, aucun en-tête, bandeau, logo, image, couleur, tableau, résumé, liste d'actions ou commentaire supplémentaire. Une information importante sans rubrique dédiée est placée dans la rubrique du modèle la plus proche (délibérations, divers).
 8. Aucun champ à remplir ne doit subsister. Si l'information manque, écris « non communiqué lors de la séance » à cet endroit.
-9. SORTIE : uniquement le HTML du corps du document, avec les seules balises présentes dans le modèle. Jamais de Markdown, jamais de balises <html>, <head>, <body>, <style>, <img>, jamais d'attribut autre que ceux du modèle.
+9. IMAGES DU MODÈLE — une balise <img src="image-modele-N"> marque une image du modèle (logo, en-tête, cachet, signature). Recopie chacune telle quelle, caractère pour caractère, exactement à la même place (même bloc, même cellule de tableau), une seule fois. N'en supprime aucune, n'en déplace aucune, n'en invente aucune et n'écris aucune autre balise <img>.
+10. SORTIE : uniquement le HTML du corps du document, avec les seules balises présentes dans le modèle. Jamais de Markdown, jamais de balises <html>, <head>, <body>, <style>, jamais d'attribut autre que ceux du modèle.
 
 ${strictRules}
 ${speakerRules}
@@ -293,8 +301,13 @@ ${modeInstructions}`;
     generatedPV = stripTimecodes(generatedPV);
 
     // With a template, the header of the organisation is never added, and the result is compared with the template's section titles.
-    const templateCheck = exactTemplate
+    const sectionCheck = exactTemplate
       ? { sections: templateOutline(templateContent).length, missing: missingTemplateSections(templateContent, generatedPV) }
+      : null;
+    const restored = exactTemplate ? restoreTemplateImages(generatedPV, templateContent, templateImages) : null;
+    if (restored) generatedPV = restored.html;
+    const templateCheck = sectionCheck && restored
+      ? { ...sectionCheck, images: templateImages.length, missingImages: restored.missing }
       : null;
 
     return new Response(JSON.stringify({ pv: generatedPV, templateCheck }), {

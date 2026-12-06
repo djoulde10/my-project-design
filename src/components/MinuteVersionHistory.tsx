@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { withoutImages } from "../../supabase/functions/_shared/templateStructure";
 import { fetchCompanyDirectory } from "@/lib/companyDirectory";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -142,7 +143,7 @@ export default function MinuteVersionHistory({
             <ScrollArea className="h-[50vh] rounded-md border p-4">
               {compareMode && currentContent && viewingVersion.content ? (
                 <div className="space-y-0 text-sm font-mono">
-                  {computeDiff(viewingVersion.content, currentContent).map((d, i) => (
+                  {computeDiff(withoutImages(viewingVersion.content), withoutImages(currentContent)).map((d, i) => (
                     <div
                       key={i}
                       className={
@@ -161,7 +162,7 @@ export default function MinuteVersionHistory({
                   ))}
                 </div>
               ) : (
-                <p className="text-sm whitespace-pre-wrap">{viewingVersion.content || "Contenu vide"}</p>
+                <p className="text-sm whitespace-pre-wrap">{withoutImages(viewingVersion.content || "") || "Contenu vide"}</p>
               )}
             </ScrollArea>
           </div>

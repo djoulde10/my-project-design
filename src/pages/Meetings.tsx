@@ -32,7 +32,7 @@ import { usePresidentOrganRestriction } from "@/hooks/usePresidentOrganRestricti
 import { useRealtimeTables } from "@/hooks/useRealtimeTable";
 import { useRecording, formatDuration } from "@/contexts/RecordingContext";
 import { clearPendingImport, readPendingImport, savePendingImport, type PendingAudioImport } from "@/lib/pendingAudioImport";
-import { isTemplateHtml, templateOutline } from "../../supabase/functions/_shared/templateStructure";
+import { countTemplateImages, isTemplateHtml, templateOutline, withoutImages } from "../../supabase/functions/_shared/templateStructure";
 import { applyOptimization, chunkSegments, dialogueFromSegments, type BatchResult } from "@/lib/transcriptOptimize";
 
 // PV status helpers
@@ -121,7 +121,7 @@ export default function Meetings() {
   const [reparsingId, setReparsingId] = useState<string | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<any | null>(null);
   // How the generated minutes compare with the selected template's section titles.
-  const [templateCheck, setTemplateCheck] = useState<{ name: string; sections: number; missing: string[] } | null>(null);
+  const [templateCheck, setTemplateCheck] = useState<{ name: string; sections: number; missing: string[]; images: number; missingImages: number } | null>(null);
   // Only a template whose document was read can be followed exactly.
   const readyTemplates = templates.filter((t) => isTemplateHtml(t.extracted_content));
 
@@ -221,7 +221,10 @@ export default function Meetings() {
       }
       const generatedPV = pvData?.pv || "";
       setTemplateCheck(usableTemplate && pvData?.templateCheck
-        ? { name: usableTemplate.name, sections: pvData.templateCheck.sections ?? 0, missing: pvData.templateCheck.missing ?? [] }
+        ? {
+            name: usableTemplate.name, sections: pvData.templateCheck.sections ?? 0, missing: pvData.templateCheck.missing ?? [],
+            images: pvData.templateCheck.images ?? 0, missingImages: pvData.templateCheck.missingImages ?? 0,
+          }
         : null);
       // Show in editor for review
       setPendingPV({ content: generatedPV, sessionId, title, templateId });
@@ -556,7 +559,7 @@ export default function Meetings() {
   const exportPDF = async (minute: any) => {
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF();
-    const content = minute.content || "";
+    const content = withoutImages(minute.content || "");
     const title = minute.sessions?.title || "Procès-verbal";
     const lines = doc.splitTextToSize(content, 170);
     doc.setFont("helvetica", "bold");
@@ -578,7 +581,7 @@ export default function Meetings() {
   };
 
   const exportTXT = (minute: any) => {
-    const content = minute.content || "";
+    const content = withoutImages(minute.content || "");
     const title = minute.sessions?.title || "Procès-verbal";
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -658,8 +661,8 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
         .single();
       if (insErr || !tpl) throw new Error(insErr?.message);
       try {
-        const sections = await analyseTemplate(tpl.id);
-        showInfo("Modèle importé", `${sections} rubrique${sections > 1 ? "s" : ""} repérée${sections > 1 ? "s" : ""}. Le PV suivra ce modèle à l'identique.`);
+        const read = await analyseTemplate(tpl.id);
+        showInfo("Modèle importé", `${read.sections} rubrique${read.sections > 1 ? "s" : ""} repérée${read.sections > 1 ? "s" : ""}. ${imagesNote(read)}Le PV suivra ce modèle à l'identique.`);
       } catch (parseError) {
         // An unreadable file is not kept: it could never be followed.
         await supabase.from("meeting_templates").delete().eq("id", tpl.id);
@@ -677,21 +680,30 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
     }
   };
 
-  // Reads the stored file again and returns the number of section titles found.
+  // What was done with the pictures of the file, in the owner's words.
+  const imagesNote = ({ images, skippedImages }: { images: number; skippedImages: number }) =>
+    (images > 0 ? `${images} image${images > 1 ? "s" : ""} reprise${images > 1 ? "s" : ""}. ` : "") +
+    (skippedImages > 0 ? `${skippedImages} image${skippedImages > 1 ? "s" : ""} non reprise${skippedImages > 1 ? "s" : ""} (trop lourde${skippedImages > 1 ? "s" : ""} ou format non affichable) : compressez-la dans Word puis réimportez. ` : "");
+
+  // Reads the stored file again and returns what was found in it: section titles and pictures.
   const analyseTemplate = async (id: string) => {
     const { data, error } = await supabase.functions.invoke("parse-template", { body: { templateId: id } });
     if (error) {
       const details = await (error as any).context?.json?.().catch(() => null);
       throw new Error(details?.error || "Le modèle n'a pas pu être analysé.");
     }
-    return Array.isArray(data?.sections) ? data.sections.length : 0;
+    return {
+      sections: Array.isArray(data?.sections) ? data.sections.length : 0,
+      images: Number(data?.images) || 0,
+      skippedImages: Number(data?.skippedImages) || 0,
+    };
   };
 
   const reanalyseTemplate = async (id: string) => {
     setReparsingId(id);
     try {
-      await analyseTemplate(id);
-      showInfo("Modèle réanalysé", "Le PV suivra ce modèle à l'identique.");
+      const read = await analyseTemplate(id);
+      showInfo("Modèle réanalysé", `${imagesNote(read)}Le PV suivra ce modèle à l'identique.`);
       fetchAll();
     } catch (e: any) {
       showError(e, "Impossible de réanalyser le modèle");
@@ -739,9 +751,9 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
         )}
 
         {templateCheck && (
-          <Card className={templateCheck.missing.length ? "border-warning/30 bg-warning/10" : "border-success/30 bg-success/10"}>
+          <Card className={templateCheck.missing.length || templateCheck.missingImages ? "border-warning/30 bg-warning/10" : "border-success/30 bg-success/10"}>
             <CardContent className="p-4 flex items-start gap-3 text-sm">
-              {templateCheck.missing.length
+              {templateCheck.missing.length || templateCheck.missingImages
                 ? <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-warning" />
                 : <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-success" />}
               <div className="space-y-1">
@@ -759,6 +771,13 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                       {templateCheck.missing.slice(0, 8).map((title) => <li key={title}>{title}</li>)}
                     </ul>
                   </>
+                )}
+                {templateCheck.images > 0 && (
+                  <p className="text-muted-foreground">
+                    {templateCheck.missingImages === 0
+                      ? `${templateCheck.images > 1 ? `Les ${templateCheck.images} images` : "L'image"} du modèle ${templateCheck.images > 1 ? "sont reprises" : "est reprise"} à ${templateCheck.images > 1 ? "leur" : "sa"} place.`
+                      : `${templateCheck.missingImages} image${templateCheck.missingImages > 1 ? "s" : ""} du modèle sur ${templateCheck.images} n'${templateCheck.missingImages > 1 ? "ont" : "a"} pas pu être replacée${templateCheck.missingImages > 1 ? "s" : ""}. Ajoutez-${templateCheck.missingImages > 1 ? "les" : "la"} avec le bouton image de l'éditeur, ou relancez la rédaction.`}
+                  </p>
                 )}
               </div>
             </CardContent>
@@ -912,7 +931,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             <Button variant="outline" onClick={() => exportTXT(viewMinute)}><FileText className="w-4 h-4 mr-2" />TXT</Button>
             <Button
               variant="outline"
-              onClick={() => playTTS(viewMinute.content || "")}
+              onClick={() => playTTS(withoutImages(viewMinute.content || ""))}
               disabled={ttsLoading || !viewMinute.content}
             >
               {ttsLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Volume2 className="w-4 h-4 mr-2" />}
@@ -959,7 +978,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
             ) : (
               <ScrollArea className="h-[500px]">
                 <div className="text-sm prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(viewMinute.content || "<p>Contenu vide</p>", {
-                  ALLOWED_TAGS: ['p','br','strong','em','u','h1','h2','h3','h4','ul','ol','li','blockquote','a','table','thead','tbody','tr','th','td','img','span','div','sub','sup','s','hr'],
+                  ALLOWED_TAGS: ['p','br','strong','em','u','h1','h2','h3','h4','ul','ol','li','blockquote','a','table','thead','tbody','tr','th','td','img','figure','span','div','sub','sup','s','hr'],
                   ALLOWED_ATTR: ['href','class','style','src','alt','width','height','target','rel','colspan','rowspan','data-type']
                 }) }} />
               </ScrollArea>
@@ -1441,7 +1460,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                     <Label>Fichier (Word .docx, PDF ou texte)</Label>
                     <Input type="file" accept=".docx,.pdf,.txt" onChange={(e) => setTemplateFile(e.target.files?.[0] || null)} />
                     <p className="text-xs text-muted-foreground">
-                      Le format Word (.docx) est recommandé : titres, tableaux, gras et alignements sont repris tels quels. Un PDF ne conserve que les titres, paragraphes et listes.
+                      Le format Word (.docx) est recommandé : titres, tableaux, gras, alignements et images (logo, en-tête, cachet, signature) sont repris tels quels. Un PDF ne conserve que les titres, paragraphes et listes, sans images.
                     </p>
                   </div>
                 </div>
@@ -1469,6 +1488,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
               templates.map((t) => {
                 const ready = isTemplateHtml(t.extracted_content);
                 const sections = ready ? templateOutline(t.extracted_content) : [];
+                const pictures = ready ? countTemplateImages(t.extracted_content) : 0;
                 return (
                   <Card key={t.id}>
                     <CardContent className="p-4 space-y-3">
@@ -1478,6 +1498,7 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                           <p className="text-xs text-muted-foreground">
                             {new Date(t.created_at).toLocaleDateString("fr-FR")}
                             {ready && ` · ${sections.length} rubrique${sections.length > 1 ? "s" : ""}`}
+                            {pictures > 0 && ` · ${pictures} image${pictures > 1 ? "s" : ""}`}
                           </p>
                         </div>
                         <Badge variant={ready ? "success" : "warning"}>{ready ? "Prêt" : "À réanalyser"}</Badge>
@@ -1524,8 +1545,8 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
               <div
                 className="prose prose-sm max-w-none rounded-md border bg-card p-4 [&_table]:w-full [&_td]:border [&_td]:p-1.5 [&_th]:border [&_th]:p-1.5"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(previewTemplate?.extracted_content || "", {
-                  ALLOWED_TAGS: ['p','br','strong','em','u','h1','h2','h3','h4','ul','ol','li','blockquote','table','thead','tbody','tr','th','td','sub','sup','hr'],
-                  ALLOWED_ATTR: ['style','colspan','rowspan'],
+                  ALLOWED_TAGS: ['p','br','strong','em','u','h1','h2','h3','h4','ul','ol','li','blockquote','table','thead','tbody','tr','th','td','sub','sup','hr','img'],
+                  ALLOWED_ATTR: ['style','colspan','rowspan','src','alt','width'],
                 }) }}
               />
             </DialogContent>

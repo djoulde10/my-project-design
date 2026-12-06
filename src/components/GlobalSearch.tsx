@@ -138,7 +138,7 @@ export default function GlobalSearch() {
             return (data ?? []).map((r: any) => ({
               id: r.id,
               title: r.sessions?.title ?? "Procès-verbal",
-              subtitle: r.content?.substring(0, 80) + "…",
+              subtitle: (r.content ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().substring(0, 80) + "…",
               date: r.created_at,
               category: "minutes" as const,
               path: "/minutes",

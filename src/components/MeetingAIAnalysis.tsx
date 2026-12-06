@@ -16,6 +16,7 @@ import {
 import { showSuccess, showError } from "@/lib/toastHelpers";
 import { useAuth } from "@/lib/auth";
 import { useCompanyId } from "@/hooks/useCompanyId";
+import { withoutImages } from "../../supabase/functions/_shared/templateStructure";
 
 interface SuggestedDecision {
   text: string;
@@ -75,7 +76,7 @@ export default function MeetingAIAnalysis({ minuteId, sessionId, pvContent, memb
     setError(null);
     try {
       const { data, error: fnError } = await supabase.functions.invoke("analyze-meeting", {
-        body: { minuteId, pvContent, sessionId },
+        body: { minuteId, pvContent: withoutImages(pvContent), sessionId },
       });
       if (fnError) throw new Error(fnError.message);
       if (data?.error) throw new Error(data.error);

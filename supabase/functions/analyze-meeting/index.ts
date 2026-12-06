@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveAiTarget } from "../_shared/providers.ts";
+import { withoutImages } from "../_shared/templateStructure.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,7 +25,9 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { minuteId, pvContent, sessionId } = await req.json();
+    const { minuteId, pvContent: sentContent, sessionId } = await req.json();
+    // Only the words are analysed: pictures carried by the minutes are never sent to the model.
+    const pvContent = typeof sentContent === "string" ? withoutImages(sentContent) : "";
     if (!minuteId || !pvContent) {
       return new Response(JSON.stringify({ error: "minuteId and pvContent are required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
@@ -44,7 +47,7 @@ serve(async (req) => {
       
       if (prevMinutes && prevMinutes.length > 0) {
         previousContext = "\n\nContexte des réunions précédentes (pour suggestions d'ordre du jour) :\n" +
-          prevMinutes.map((m: any) => `- ${m.sessions?.title || "Réunion"} (${m.sessions?.session_date || ""}): ${(m.content || "").substring(0, 500)}`).join("\n");
+          prevMinutes.map((m: any) => `- ${m.sessions?.title || "Réunion"} (${m.sessions?.session_date || ""}): ${withoutImages(m.content || "").substring(0, 500)}`).join("\n");
       }
 
       // Fetch pending actions

@@ -1,11 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { Buffer } from "node:buffer";
 import { isTenantFilePath } from "../_shared/securityInputs.ts";
 import {
-  cleanTemplateHtml, linesToTemplateHtml, MAX_TEMPLATE_CHARS, templateOutline, textToTemplateHtml,
+  cleanTemplateHtml, linesToTemplateHtml, MAX_TEMPLATE_CHARS, splitTemplateImages, templateOutline, textToTemplateHtml,
   type TemplateLine,
 } from "../_shared/templateStructure.ts";
+import { docxToHtml } from "./docx.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,23 +15,6 @@ const corsHeaders = {
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
-/** Word document: headings, bold, lists, tables and centred or right-aligned paragraphs are kept. */
-async function docxToHtml(bytes: Uint8Array): Promise<string> {
-  const mammoth = (await import("npm:mammoth@1.8.0")).default;
-  // deno-lint-ignore no-explicit-any
-  const keepAlignment = mammoth.transforms.paragraph((p: any) =>
-    (p.alignment === "center" || p.alignment === "right") && !p.styleName ? { ...p, styleName: `align-${p.alignment}` } : p);
-  const result = await mammoth.convertToHtml({ buffer: Buffer.from(bytes) }, {
-    transformDocument: keepAlignment,
-    styleMap: [
-      "p[style-name='align-center'] => p.align-center:fresh",
-      "p[style-name='align-right'] => p.align-right:fresh",
-    ],
-    convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: "" })),
-  });
-  return result.value;
-}
 
 /** PDF: text lines with their size and spacing, from which titles, paragraphs and lists are rebuilt. */
 async function pdfToHtml(bytes: Uint8Array): Promise<string> {
@@ -103,8 +86,13 @@ serve(async (req) => {
     const extension = template.file_path.split(".").pop()?.toLowerCase() ?? "";
     const bytes = new Uint8Array(await fileData.arrayBuffer());
     let rawHtml: string;
+    let skippedImages = 0;
     try {
-      if (extension === "docx") rawHtml = await docxToHtml(bytes);
+      if (extension === "docx") {
+        const converted = await docxToHtml(bytes);
+        rawHtml = converted.html;
+        skippedImages = converted.skippedImages;
+      }
       else if (extension === "pdf") rawHtml = await pdfToHtml(bytes);
       else if (extension === "txt") rawHtml = textToTemplateHtml(new TextDecoder().decode(bytes));
       else return json({ error: "Format non pris en charge. Importez un fichier Word (.docx), PDF ou texte." }, 415);
@@ -114,10 +102,12 @@ serve(async (req) => {
     }
 
     const content = cleanTemplateHtml(rawHtml);
-    if (content.replace(/<[^>]+>/g, "").trim().length < 20) {
+    // Length and readability are judged on the words; pictures have their own limits.
+    const { html: words, images } = splitTemplateImages(content);
+    if (words.replace(/<[^>]+>/g, "").trim().length < 20) {
       return json({ error: "Aucun texte lisible dans ce fichier. S'il s'agit d'un PDF scanné, importez plutôt la version Word (.docx)." }, 422);
     }
-    if (content.length > MAX_TEMPLATE_CHARS) return json({ error: "Ce modèle est trop long. Importez un modèle plus court." }, 413);
+    if (words.length > MAX_TEMPLATE_CHARS) return json({ error: "Ce modèle est trop long. Importez un modèle plus court." }, 413);
 
     const { data: updated, error: updateError } = await userSupabase
       .from("meeting_templates")
@@ -126,7 +116,7 @@ serve(async (req) => {
       .select("id");
     if (updateError || !updated?.length) return json({ error: "Forbidden" }, 403);
 
-    return json({ content, sections: templateOutline(content) });
+    return json({ sections: templateOutline(words), images: images.length, skippedImages });
   } catch (e) {
     console.error("parse-template error:", e);
     return json({ error: "Le modèle n'a pas pu être analysé." }, 500);
