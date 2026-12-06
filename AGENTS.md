@@ -6,8 +6,9 @@
 - Minute approval transitions are enforced by a database trigger, not interface visibility, so direct requests cannot bypass approval.
 - Assistant and minute-generation gateway calls use the server SDK with generated contracts so payload roles and streamed responses remain typed.
 
+- `validate_api_key` returns a key only for an active organisation, so suspension also closes the public API.
 - `my_company_id()` returns a company only for an active profile in an active organisation, so every company-scoped policy drops suspended accounts without its own status test.
-- Rules about who may set a value (resolution outcome by a `valider_pv` holder, API key scopes within the creator's rights, no self-grant, no self member activation) live in database triggers and restrictive policies, so the public API and direct requests obey them too.
+- Rules about who may set a value (resolution outcome by a `valider_pv` holder, API key scopes within the creator's rights, no self-grant, no self role change, no self-reviewed approval request, no key without the creator's right to read members, no self member activation) live in database triggers and restrictive policies, so the public API and direct requests obey them too.
 - Model calls receive caller text only as user-role data, and branding or page context only from server-side records or allowlists (`_shared/securityInputs.ts`), so a request cannot write instructions.
 - Service-role writes check every referenced id against the caller's company (`TENANT_REFERENCES`); where a table policy already expresses the right, the function writes with the caller's client instead.
 - `has_role`, `is_super_admin`, `is_platform_admin` and `has_admin_capability` only return true for an active profile, so suspending an account removes its administrator rights in every policy at once.
@@ -42,7 +43,6 @@
 - Uploaded recordings are transcribed from their storage path through a short-lived link created with the caller's rights, so meeting length is not bound by request size; `transcribe-audio` falls back to reading the stored file itself when the link fails, and still accepts a form upload so already-published screens keep working.
 - Speaker turns, timecodes and recogniser key terms are built in `supabase/functions/_shared/transcript.ts`; the minutes writer receives speakers without times and its output passes `stripTimecodes`, so no recording time reaches a PV or summary.
 - Once a recording is stored, its import job is kept on the device (`src/lib/pendingAudioImport.ts`) until the minutes draft exists, so an interrupted import resumes from the stored file instead of a new upload.
-- Transcript correction runs in `optimize-transcript` on small batches the browser sends in turn, so a long meeting never hits a request time limit; the server keeps a corrected turn only if `acceptCorrection` passes and names a voice only after a directory member, so the model cannot rewrite or invent speech.
 
 # Minutes templates
 

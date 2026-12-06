@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useSuperAdmin } from "@/hooks/useSuperAdmin";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ import PageSkeleton from "@/components/PageSkeleton";
 export default function UserManagement() {
   const { user } = useAuth();
   const { hasPermission } = usePermissions();
+  const { isSuperAdmin } = useSuperAdmin();
   const [profiles, setProfiles] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
@@ -114,8 +116,8 @@ export default function UserManagement() {
       key: "role", label: "Rôle", width: "w-[200px]",
       accessor: (p) => p.roles?.nom ?? "",
       render: (p) => (
-        <Select value={p.role_id ?? ""} onValueChange={(v) => handleUpdateRole(p.id, v)}>
-          <SelectTrigger className="w-44 h-8"><SelectValue placeholder="Aucun rôle" /></SelectTrigger>
+        <Select value={p.role_id ?? ""} onValueChange={(v) => handleUpdateRole(p.id, v)} disabled={p.id === user?.id && !isSuperAdmin}>
+          <SelectTrigger className="w-44 h-8" title={p.id === user?.id && !isSuperAdmin ? "Votre rôle doit être modifié par un autre gestionnaire" : undefined}><SelectValue placeholder="Aucun rôle" /></SelectTrigger>
           <SelectContent>{roles.map((r) => (<SelectItem key={r.id} value={r.id}>{r.nom}</SelectItem>))}</SelectContent>
         </Select>
       ),

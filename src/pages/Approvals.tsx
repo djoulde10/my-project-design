@@ -82,8 +82,6 @@ export default function Approvals() {
       .from("approval_requests")
       .update({
         status: reviewDialog.action,
-        reviewed_by: user.id,
-        reviewed_at: new Date().toISOString(),
         review_comment: comment || null,
       })
       .eq("id", reviewDialog.request.id);
@@ -181,7 +179,10 @@ export default function Approvals() {
                     </TableCell>
                     {canReview && (
                       <TableCell className="text-right">
-                        {req.status === "pending" && (
+                        {req.status === "pending" && req.requested_by === user?.id && (
+                          <span className="text-xs text-muted-foreground">Votre demande — à traiter par un autre validateur</span>
+                        )}
+                        {req.status === "pending" && req.requested_by !== user?.id && (
                           <div className="flex gap-1 justify-end">
                             <Button size="sm" variant="outline" className="text-success hover:bg-success/10"
                               onClick={() => { setReviewDialog({ request: req, action: "approved" }); setComment(""); }}>

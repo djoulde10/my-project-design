@@ -53,6 +53,9 @@ const ERROR_PATTERNS: ErrorPattern[] = [
   { test: /check.*violation/i, message: "Les données saisies ne respectent pas les règles de validation. Veuillez les corriger." },
 
   // ── Custom business rules (from triggers) ──
+  { test: /modifier votre propre rôle/i, message: "Vous ne pouvez pas modifier votre propre rôle. Demandez à un autre gestionnaire des utilisateurs." },
+  { test: /propre demande d'approbation/i, message: "Vous ne pouvez pas traiter votre propre demande. Un autre validateur doit s'en charger." },
+  { test: /droit de gérer les membres est requis/i, message: "Une clé d'accès donne accès aux coordonnées des membres : il faut le droit de gérer les membres pour en créer une." },
   { test: /limite atteinte.*pca|président.*déjà.*actif/i, message: "Un Président du Conseil d'Administration est déjà actif pour cet organe. Vous ne pouvez pas en ajouter un second." },
   { test: /limite atteinte.*président.*comité/i, message: "Un Président du Comité est déjà actif pour ce mandat. Vous ne pouvez pas en ajouter un second." },
   { test: /limite atteinte.*secrétariat/i, message: "Le nombre maximum de Secrétariats juridiques actifs est atteint pour cet organe." },
