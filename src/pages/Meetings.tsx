@@ -33,6 +33,8 @@ import { useRealtimeTables } from "@/hooks/useRealtimeTable";
 import { useRecording, formatDuration } from "@/contexts/RecordingContext";
 import { clearPendingImport, readPendingImport, savePendingImport, type PendingAudioImport } from "@/lib/pendingAudioImport";
 import { countTemplateImages, isTemplateHtml, templateOutline, withoutImages } from "../../supabase/functions/_shared/templateStructure";
+import { escapeHtml, isFormattedMinute, minuteToPlainText, parseMinuteHtml } from "@/lib/minuteDocument";
+import { buildMinuteFile, downloadBlob, minuteFileName } from "@/lib/minuteExport";
 import { applyOptimization, chunkSegments, dialogueFromSegments, type BatchResult } from "@/lib/transcriptOptimize";
 
 // PV status helpers
@@ -60,6 +62,7 @@ export default function Meetings() {
   const [templates, setTemplates] = useState<any[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
   const [minutes, setMinutes] = useState<any[]>([]);
+  const [exportingFormat, setExportingFormat] = useState<"pdf" | "docx" | null>(null);
   const [members, setMembers] = useState<{ id: string; full_name: string }[]>([]);
   const [activeTab, setActiveTab] = useState("pv");
   const [permEntityId, setPermEntityId] = useState<string | null>(null);
@@ -556,57 +559,36 @@ export default function Meetings() {
   };
 
   // ========== EXPORTS ==========
-  const exportPDF = async (minute: any) => {
-    const { jsPDF } = await import("jspdf");
-    const doc = new jsPDF();
-    const content = withoutImages(minute.content || "");
+  // PDF and Word are drawn from the minutes exactly as shown: nothing is added above a formatted document.
+  const exportableContent = (minute: any) => {
+    const content = minute.content || "";
+    if (isFormattedMinute(content)) return content;
     const title = minute.sessions?.title || "Procès-verbal";
-    const lines = doc.splitTextToSize(content, 170);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(16);
-    doc.text(title, 20, 20);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text(`Date: ${new Date(minute.created_at).toLocaleDateString("fr-FR")}`, 20, 30);
-    doc.setDrawColor(200);
-    doc.line(20, 34, 190, 34);
-    doc.setFontSize(11);
-    let y = 42;
-    for (const line of lines) {
-      if (y > 275) { doc.addPage(); y = 20; }
-      doc.text(line, 20, y);
-      y += 6;
-    }
-    doc.save(`PV_${title.replace(/\s+/g, "_")}.pdf`);
+    const lines = content.replace(/\r/g, "").split("\n").map((l: string) => `<p>${escapeHtml(l)}</p>`).join("");
+    return `<h1>${escapeHtml(title)}</h1><p>Date : ${new Date(minute.created_at).toLocaleDateString("fr-FR")}</p><hr>${lines}`;
   };
+
+  const exportFile = async (minute: any, format: "pdf" | "docx") => {
+    if (exportingFormat) return;
+    setExportingFormat(format);
+    try {
+      const { blob, missingImages } = await buildMinuteFile(exportableContent(minute), format);
+      downloadBlob(blob, minuteFileName(minute.sessions?.title || "Procès-verbal", format));
+      if (missingImages > 0) {
+        showInfo("Export incomplet", missingImages === 1 ? "Une image n'a pas pu être reprise dans le fichier." : `${missingImages} images n'ont pas pu être reprises dans le fichier.`);
+      }
+    } catch (error) {
+      showError(error, "L'export du PV a échoué.");
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+  const exportPDF = (minute: any) => exportFile(minute, "pdf");
+  const exportDOCX = (minute: any) => exportFile(minute, "docx");
 
   const exportTXT = (minute: any) => {
-    const content = withoutImages(minute.content || "");
-    const title = minute.sessions?.title || "Procès-verbal";
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `PV_${title.replace(/\s+/g, "_")}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const exportDOCX = (minute: any) => {
-    const content = minute.content || "";
-    const title = minute.sessions?.title || "Procès-verbal";
-    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8"><title>${title}</title></head>
-<body><h1>${title}</h1><p>Date: ${new Date(minute.created_at).toLocaleDateString("fr-FR")}</p><hr/>
-${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
-</body></html>`;
-    const blob = new Blob([html], { type: "application/vnd.ms-word;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `PV_${title.replace(/\s+/g, "_")}.doc`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const text = minuteToPlainText(parseMinuteHtml(minute.content || ""));
+    downloadBlob(new Blob([text], { type: "text/plain;charset=utf-8" }), minuteFileName(minute.sessions?.title || "Procès-verbal", "txt"));
   };
 
   // ========== TTS ==========
@@ -926,8 +908,8 @@ ${content.split("\n").map((l: string) => `<p>${l}</p>`).join("")}
                 <Send className="w-3.5 h-3.5 mr-1" />Publier
               </Button>
             )}
-            <Button variant="outline" onClick={() => exportPDF(viewMinute)}><Download className="w-4 h-4 mr-2" />PDF</Button>
-            <Button variant="outline" onClick={() => exportDOCX(viewMinute)}><FileDown className="w-4 h-4 mr-2" />Word</Button>
+            <Button variant="outline" disabled={!!exportingFormat} onClick={() => exportPDF(viewMinute)}>{exportingFormat === "pdf" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}PDF</Button>
+            <Button variant="outline" disabled={!!exportingFormat} onClick={() => exportDOCX(viewMinute)}>{exportingFormat === "docx" ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileDown className="w-4 h-4 mr-2" />}Word</Button>
             <Button variant="outline" onClick={() => exportTXT(viewMinute)}><FileText className="w-4 h-4 mr-2" />TXT</Button>
             <Button
               variant="outline"

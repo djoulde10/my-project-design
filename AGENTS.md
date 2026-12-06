@@ -47,4 +47,4 @@
 # Minutes templates
 
 - A template is stored as its own cleaned HTML (`_shared/templateStructure.ts`, no model call) and loaded by id in `generate-pv`, so the PV reproduces it block by block with no branding header.
-- PV text consumers (AI, exports, audit log) drop pictures with `withoutImages`; rules: `supabase/functions/AGENTS.md`.
+- PV text consumers (AI, speech, audit log) drop pictures with `withoutImages`; rules: `supabase/functions/AGENTS.md`.
