@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { hexToHSL, useCompanyBranding } from "@/hooks/useCompanyBranding";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { useTheme } from "next-themes";
 
 const TOKEN_NAMES = [
   "--primary",
@@ -22,6 +23,9 @@ function clearBrandingTokens(root: HTMLElement) {
 export default function CompanyBrandingTheme() {
   const { branding } = useCompanyBranding();
   const { prefs } = useUserPreferences();
+  const { resolvedTheme } = useTheme();
+  // In dark mode the organisation keeps its brand colour, but its light page, card and menu surfaces give way to the dark ones.
+  const dark = resolvedTheme === "dark";
 
   useEffect(() => {
     const root = document.documentElement;
@@ -43,7 +47,7 @@ export default function CompanyBrandingTheme() {
       root.style.setProperty("--sidebar-ring", hsl);
     }
 
-    if (secondary) {
+    if (secondary && !dark) {
       root.style.setProperty("--secondary", hexToHSL(secondary));
     }
 
@@ -51,15 +55,15 @@ export default function CompanyBrandingTheme() {
       root.style.setProperty("--accent", hexToHSL(accent));
     }
 
-    if (fond) {
+    if (fond && !dark) {
       root.style.setProperty("--background", hexToHSL(fond));
     }
 
-    if (sidebar) {
+    if (sidebar && !dark) {
       root.style.setProperty("--sidebar-background", hexToHSL(sidebar));
     }
 
-    if (carte) {
+    if (carte && !dark) {
       const cardHsl = hexToHSL(carte);
       root.style.setProperty("--card", cardHsl);
       root.style.setProperty("--popover", cardHsl);
@@ -68,7 +72,7 @@ export default function CompanyBrandingTheme() {
     return () => {
       clearBrandingTokens(root);
     };
-  }, [branding, prefs]);
+  }, [branding, prefs, dark]);
 
   return null;
 }

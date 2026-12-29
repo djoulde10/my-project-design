@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { keepPreviousData, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect, useRef } from "react";
+import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { AppDataProvider, useAppData } from "@/contexts/AppDataContext";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -50,6 +51,9 @@ const ApiDocs = lazyPage("/api-docs", () => import("@/pages/ApiDocs"));
 const OrganizationSettings = lazyPage("/settings", () => import("@/pages/OrganizationSettings"));
 const HelpCenter = lazyPage("/help", () => import("@/pages/HelpCenter"));
 const ConvocationView = lazyPage("/convocation", () => import("@/pages/ConvocationView"));
+const Agenda = lazyPage("/agenda", () => import("@/pages/AgendaItems"));
+const Conflicts = lazyPage("/conflicts", () => import("@/pages/ConflictOfInterest"));
+const FiscalYear = lazyPage("/fiscal-year", () => import("@/pages/FiscalYear"));
 const NotFound = lazyPage("/404", () => import("./pages/NotFound"));
 const AuthenticatedAppShell = lazyPage("authenticated-shell", () => import("@/components/AuthenticatedAppShell"));
 
@@ -164,6 +168,9 @@ function ProtectedApp() {
       <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
       <Route path="/audit-meetings" element={<ProtectedRoute><AuditMeetings /></ProtectedRoute>} />
 
+      <Route path="/agenda" element={<ProtectedRoute><Agenda /></ProtectedRoute>} />
+      <Route path="/conflicts" element={<ProtectedRoute><Conflicts /></ProtectedRoute>} />
+      <Route path="/fiscal-year" element={<ProtectedRoute><FiscalYear /></ProtectedRoute>} />
       <Route path="/archives" element={<ProtectedRoute><Archives /></ProtectedRoute>} />
       <Route path="/audit" element={<ProtectedRoute><AuditLog /></ProtectedRoute>} />
       <Route path="/users" element={<ProtectedRoute><UserManagement /></ProtectedRoute>} />
@@ -201,6 +208,7 @@ function ProtectedApp() {
 }
 
 const App = () => (
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="govboard-theme">
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -216,6 +224,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
+  </ThemeProvider>
 );
 
 export default App;

@@ -12,12 +12,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, CalendarDays, MapPin, Video, FileUp, Trash2, ChevronDown, ChevronUp, Link, Sparkles, Loader2, Pencil, CheckCircle, Eye, Send, FileText, Mail } from "lucide-react";
+import { Plus, CalendarDays, MapPin, Video, FileUp, Trash2, ChevronDown, ChevronUp, Link, Sparkles, Loader2, Pencil, CheckCircle, Eye, Send, FileText, Mail, Users, ListOrdered } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { usePresidentOrganRestriction } from "@/hooks/usePresidentOrganRestriction";
 import { usePermissions } from "@/hooks/usePermissions";
 import { showSuccess, showError, showInfo } from "@/lib/toastHelpers";
 import ConvocationTrackingDialog from "@/components/ConvocationTrackingDialog";
+import SessionAttendeeManager from "@/components/SessionAttendeeManager";
+import { Link as RouterLink } from "react-router-dom";
 import { useRealtimeTables } from "@/hooks/useRealtimeTable";
 import { auditMeetingsPageQueryKey, fetchAuditMeetingsPageData } from "@/lib/pagePrefetch";
 
@@ -87,6 +89,7 @@ export default function AuditMeetings() {
 
   // Convocation tracking dialog
   const [trackingSession, setTrackingSession] = useState<any | null>(null);
+  const [attendeesSession, setAttendeesSession] = useState<any | null>(null);
 
   const [convocationText, setConvocationText] = useState<string | null>(null);
 
@@ -691,6 +694,12 @@ export default function AuditMeetings() {
                               <Eye className="w-4 h-4" />
                             </Button>
                           )}
+                          <Button size="sm" variant="ghost" asChild title="Ordre du jour et dossier de séance">
+                            <RouterLink to={`/agenda?session=${s.id}`} aria-label="Ordre du jour"><ListOrdered className="w-4 h-4" /></RouterLink>
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setAttendeesSession(s)} title="Présences et procurations" aria-label="Présences et procurations">
+                            <Users className="w-4 h-4" />
+                          </Button>
                           {canModifySession && s.is_published && (
                             <Button size="sm" variant="ghost" onClick={() => setTrackingSession(s)} title="Suivi des convocations">
                               <Mail className="w-4 h-4" />
@@ -1029,6 +1038,15 @@ export default function AuditMeetings() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {attendeesSession && (
+        <SessionAttendeeManager
+          open
+          onOpenChange={(o) => { if (!o) setAttendeesSession(null); }}
+          sessionId={attendeesSession.id}
+          organId={attendeesSession.organ_id}
+          canEdit={canModifySession}
+        />
+      )}
       {trackingSession && (
         <ConvocationTrackingDialog
           open={!!trackingSession}

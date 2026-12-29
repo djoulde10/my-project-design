@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { indexDocument, searchDocuments, snippetParts } from "@/lib/documentIndex";
 import { supabase } from "@/integrations/supabase/client";
 import { openPrivateDocument } from "@/lib/privateDocuments";
 import EntityPermissionsDialog from "@/components/EntityPermissionsDialog";
@@ -11,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Upload, FileIcon, Download, FolderOpen, FileText, Gavel, BookOpen, Scale, Presentation, File, MessageSquare, ExternalLink, Cloud } from "lucide-react";
+import { Upload, FileIcon, Download, FolderOpen, FileText, Gavel, BookOpen, Scale, Presentation, File, MessageSquare, ExternalLink, Cloud, Search, ScanText, Loader2 } from "lucide-react";
 import { getGoogleDriveLink, getOneDriveLink } from "@/lib/calendarIntegrations";
 import { showSuccess, showError } from "@/lib/toastHelpers";
 import CommentThread from "@/components/CommentThread";
@@ -31,6 +34,13 @@ const categories = [
 const categoryLabels: Record<string, string> = {
   pv: "Procès-verbal", politique: "Politique interne", rapport: "Rapport",
   juridique: "Juridique", presentation: "Présentation", autre: "Autre",
+};
+
+const INDEX_STATUS: Record<string, { label: string; variant: "success" | "info" | "warning" | "neutral" }> = {
+  indexed: { label: "Recherchable", variant: "success" },
+  empty: { label: "Sans texte lisible", variant: "warning" },
+  unsupported: { label: "Format non lu", variant: "neutral" },
+  failed: { label: "Lecture échouée", variant: "warning" },
 };
 
 const categoryColors: Record<string, string> = {
@@ -58,14 +68,32 @@ export default function Documents() {
   const [commentingId, setCommentingId] = useState<string | null>(null);
   const [permDocId, setPermDocId] = useState<string | null>(null);
   const [permDocName, setPermDocName] = useState("");
+  const [indexStatus, setIndexStatus] = useState<Record<string, { status: string; used_ocr: boolean }>>({});
+  const [indexing, setIndexing] = useState<{ done: number; total: number } | null>(null);
+  const [params, setParams] = useSearchParams();
+  const contentQuery = params.get("contenu") ?? "";
+  const [contentInput, setContentInput] = useState(contentQuery);
+  const contentSearch = useQuery({
+    queryKey: ["documents-content-search", contentQuery],
+    queryFn: () => searchDocuments(contentQuery),
+    enabled: contentQuery.trim().length >= 2,
+  });
+  const runContentSearch = (value: string) =>
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value.trim()) next.set("contenu", value.trim()); else next.delete("contenu");
+      return next;
+    }, { replace: true });
 
   const fetchAll = async () => {
     setLoading(true);
-    const [docsRes, sessionsRes] = await Promise.all([
+    const [docsRes, sessionsRes, contentsRes] = await Promise.all([
       supabase.from("documents").select("*, sessions(title)").order("created_at", { ascending: false }),
       supabase.from("sessions").select("id, title").order("session_date", { ascending: false }),
+      supabase.from("document_contents").select("document_id, status, used_ocr"),
     ]);
     setDocuments(docsRes.data ?? []);
+    setIndexStatus(Object.fromEntries((contentsRes.data ?? []).map((c) => [c.document_id, { status: c.status, used_ocr: c.used_ocr }])));
     setSessions(sessionsRes.data ?? []);
     setLoading(false);
   };
@@ -78,14 +106,16 @@ export default function Documents() {
     const filePath = `${companyId}/${form.session_id}/${Date.now()}_${file.name}`;
     const { error: uploadError } = await supabase.storage.from("session-documents").upload(filePath, file);
     if (uploadError) { showError(uploadError, "Impossible de téléverser le fichier"); setUploading(false); return; }
-    const { error } = await supabase.from("documents").insert({
-      session_id: form.session_id, name: form.name || file.name, file_path: filePath,
+    const { data: created, error } = await supabase.from("documents").insert({
+      session_id: form.session_id, name: form.name || file.name, file_path: filePath, company_id: companyId,
       file_size: file.size, mime_type: file.type, uploaded_by: user?.id, category: form.category,
-    });
+    }).select("id").maybeSingle();
     if (error) showError(error, "Impossible d'enregistrer le document");
     else {
       showSuccess("document_uploaded");
       setOpen(false); setForm({ session_id: "", name: "", category: "autre" }); setFile(null); fetchAll();
+      // The text is read in the background so the document becomes searchable.
+      if (created) void indexDocument(created.id).then(() => fetchAll());
     }
     setUploading(false);
   };
@@ -98,6 +128,18 @@ export default function Documents() {
     } else {
       showError(null, "Impossible de télécharger le document");
     }
+  };
+
+  const notIndexed = documents.filter((d) => !indexStatus[d.id] || indexStatus[d.id].status === "failed");
+  const indexAll = async () => {
+    setIndexing({ done: 0, total: notIndexed.length });
+    // One at a time: reading a scan can take several seconds.
+    for (let i = 0; i < notIndexed.length; i++) {
+      await indexDocument(notIndexed[i].id, true);
+      setIndexing({ done: i + 1, total: notIndexed.length });
+    }
+    setIndexing(null);
+    fetchAll();
   };
 
   const formatSize = (bytes: number) => {
@@ -149,6 +191,16 @@ export default function Documents() {
       key: "date", label: "Date", width: "w-[120px]",
       accessor: (d) => d.created_at,
       render: (d) => <span className="text-sm text-muted-foreground">{new Date(d.created_at).toLocaleDateString("fr-FR")}</span>,
+    },
+    {
+      key: "search", label: "Recherche", width: "w-[150px]",
+      accessor: (d) => indexStatus[d.id]?.status ?? "",
+      render: (d) => {
+        const state = indexStatus[d.id];
+        const config = state ? INDEX_STATUS[state.status] : null;
+        if (!config) return <Badge variant="neutral">À analyser</Badge>;
+        return <Badge variant={config.variant}>{state.status === "indexed" && state.used_ocr ? "Recherchable (scan)" : config.label}</Badge>;
+      },
     },
     {
       key: "actions", label: "Actions", width: "w-[100px]", alwaysVisible: true,
@@ -238,6 +290,63 @@ export default function Documents() {
           </Card>
         ))}
       </div>
+
+      <Card>
+        <CardContent className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+            <form className="flex-1 space-y-2" onSubmit={(e) => { e.preventDefault(); runContentSearch(contentInput); }}>
+              <Label htmlFor="content-search">Rechercher dans le contenu des documents</Label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input id="content-search" className="pl-9" value={contentInput} onChange={(e) => setContentInput(e.target.value)} placeholder="Ex. : budget d'investissement, convention de prêt…" />
+                </div>
+                <Button type="submit" disabled={contentInput.trim().length < 2}>Rechercher</Button>
+                {contentQuery && <Button type="button" variant="ghost" onClick={() => { setContentInput(""); runContentSearch(""); }}>Effacer</Button>}
+              </div>
+            </form>
+            {canManageDocs && notIndexed.length > 0 && (
+              <Button variant="outline" onClick={indexAll} disabled={!!indexing}>
+                {indexing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ScanText className="w-4 h-4 mr-2" />}
+                {indexing ? `Analyse ${indexing.done} / ${indexing.total}…` : `Analyser ${notIndexed.length} document(s)`}
+              </Button>
+            )}
+          </div>
+          {contentQuery.trim().length >= 2 && (
+            <div className="border-t pt-3" aria-live="polite">
+              {contentSearch.isLoading ? (
+                <p className="text-sm text-muted-foreground">Recherche en cours…</p>
+              ) : contentSearch.error ? (
+                <p className="text-sm text-destructive">La recherche n'a pas abouti. Réessayez.</p>
+              ) : (contentSearch.data ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">Aucun document ne contient « {contentQuery} ».</p>
+              ) : (
+                <ul className="divide-y" data-testid="content-results">
+                  {(contentSearch.data ?? []).map((hit) => {
+                    const doc = documents.find((d) => d.id === hit.id);
+                    return (
+                      <li key={hit.id} className="py-2.5 flex items-start gap-3">
+                        <FileIcon className="w-4 h-4 mt-1 text-primary shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-sm truncate">{hit.name}</p>
+                          <p className="text-xs text-muted-foreground">{hit.session_title ?? "Sans session"} · {new Date(hit.created_at).toLocaleDateString("fr-FR")}</p>
+                          {hit.snippet && (
+                            <p className="text-sm mt-1 text-muted-foreground">
+                              {snippetParts(hit.snippet).map((part, i) =>
+                                part.match ? <mark key={i} className="bg-accent/40 text-foreground rounded px-0.5">{part.text}</mark> : <span key={i}>{part.text}</span>)}
+                            </p>
+                          )}
+                        </div>
+                        {doc && <Button variant="ghost" size="icon" aria-label={`Ouvrir ${hit.name}`} onClick={() => handleDownload(doc)}><Download className="w-4 h-4" /></Button>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <DataTable
         storageKey="documents"

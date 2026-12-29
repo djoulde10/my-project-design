@@ -79,6 +79,7 @@ const entityNouns: Record<string, { sing: string; plur: string; det: string }> =
   organs:             { sing: "l'organe",            plur: "organes",          det: "un organe" },
   approval_requests:  { sing: "la demande d'approbation", plur: "demandes d'approbation", det: "une demande d'approbation" },
   comments:           { sing: "le commentaire",      plur: "commentaires",     det: "un commentaire" },
+  fiscal_year_closures: { sing: "la clôture d'exercice", plur: "clôtures d'exercice", det: "une clôture d'exercice" },
   conflict_of_interests: { sing: "la déclaration de conflit", plur: "déclarations de conflit", det: "une déclaration de conflit" },
 };
 

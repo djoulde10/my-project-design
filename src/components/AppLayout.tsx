@@ -9,6 +9,7 @@ import { routePermissionMap } from "@/lib/routePermissions";
 import { useIsDirectionMember } from "@/hooks/useIsDirectionMember";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
 import GlobalSearch from "@/components/GlobalSearch";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -27,6 +28,9 @@ import {
   Key,
   Settings,
   HelpCircle,
+  ListOrdered,
+  ShieldAlert,
+  BookLock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -40,6 +44,7 @@ const navSections = [
     items: [
       { label: "Tableau de bord", icon: LayoutDashboard, path: "/" },
       { label: "Sessions", icon: CalendarDays, path: "/sessions" },
+      { label: "Ordre du jour", icon: ListOrdered, path: "/agenda" },
       { label: "Réunion Comité d'Audit", icon: ClipboardCheck, path: "/audit-meetings" },
       { label: "Membres", icon: Users, path: "/members" },
       { label: "Calendrier", icon: Calendar, path: "/calendar" },
@@ -51,7 +56,8 @@ const navSections = [
       { label: "Réunions & PV", icon: Mic, path: "/meetings" },
       { label: "Résolutions", icon: Gavel, path: "/decisions" },
       { label: "Suivi des résolutions", icon: ListTodo, path: "/actions" },
-      
+      { label: "Conflits d'intérêts", icon: ShieldAlert, path: "/conflicts" },
+      { label: "Clôture d'exercice", icon: BookLock, path: "/fiscal-year" },
     ],
   },
   {
@@ -266,7 +272,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <div className="flex-1 min-w-0 max-w-xl">
             <GlobalSearch />
           </div>
-          <div className="ml-auto shrink-0">
+          <div className="ml-auto shrink-0 flex items-center gap-1">
+            <ThemeToggle />
             <NotificationCenter />
           </div>
         </header>

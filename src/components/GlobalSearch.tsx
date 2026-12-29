@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { searchDocuments } from "@/lib/documentIndex";
 import {
   CommandDialog,
   CommandInput,
@@ -158,8 +159,9 @@ export default function GlobalSearch() {
               .limit(5);
             if (dateFrom) qb = qb.gte("created_at", dateFrom);
             if (dateTo) qb = qb.lte("created_at", dateTo);
-            const { data } = await qb;
-            return (data ?? []).map((r) => ({
+            // File names, plus the words inside the documents themselves.
+            const [{ data }, inside] = await Promise.all([qb, searchDocuments(q, 5).catch(() => [])]);
+            const byName = (data ?? []).map((r) => ({
               id: r.id,
               title: r.name,
               subtitle: r.mime_type ?? undefined,
@@ -167,6 +169,18 @@ export default function GlobalSearch() {
               category: "documents" as const,
               path: "/documents",
             }));
+            const byContent = inside
+              .filter((hit) => hit.in_content && !byName.some((r) => r.id === hit.id))
+              .filter((hit) => (!dateFrom || hit.created_at >= dateFrom) && (!dateTo || hit.created_at <= dateTo))
+              .map((hit) => ({
+                id: hit.id,
+                title: hit.name,
+                subtitle: hit.snippet ? hit.snippet.replace(/\[\[|\]\]/g, "").slice(0, 90) : undefined,
+                date: hit.created_at,
+                category: "documents" as const,
+                path: `/documents?contenu=${encodeURIComponent(q)}`,
+              }));
+            return [...byName, ...byContent];
           })()
         );
       }

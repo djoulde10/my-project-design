@@ -882,6 +882,55 @@ export type Database = {
           },
         ]
       }
+      document_contents: {
+        Row: {
+          company_id: string
+          content_text: string
+          document_id: string
+          indexed_at: string
+          page_count: number | null
+          search_vector: unknown
+          status: string
+          used_ocr: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          content_text?: string
+          document_id: string
+          indexed_at?: string
+          page_count?: number | null
+          search_vector?: never
+          status?: string
+          used_ocr?: boolean
+        }
+        Update: {
+          company_id?: string
+          content_text?: string
+          document_id?: string
+          indexed_at?: string
+          page_count?: number | null
+          search_vector?: never
+          status?: string
+          used_ocr?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_contents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_contents_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: true
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_downloads: {
         Row: {
           company_id: string | null
@@ -1087,6 +1136,42 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "feature_flags_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fiscal_year_closures: {
+        Row: {
+          closed_at: string
+          closed_by: string | null
+          company_id: string
+          id: string
+          notes: string | null
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string
+          closed_by?: string | null
+          company_id: string
+          id?: string
+          notes?: string | null
+          year: number
+        }
+        Update: {
+          closed_at?: string
+          closed_by?: string | null
+          company_id?: string
+          id?: string
+          notes?: string | null
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fiscal_year_closures_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -1863,6 +1948,62 @@ export type Database = {
           },
         ]
       }
+      session_reminders: {
+        Row: {
+          created_at: string
+          email: string
+          error_message: string | null
+          id: string
+          kind: string
+          member_id: string
+          session_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          error_message?: string | null
+          id?: string
+          kind: string
+          member_id: string
+          session_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          error_message?: string | null
+          id?: string
+          kind?: string
+          member_id?: string
+          session_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_reminders_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reminders_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reminders_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sessions: {
         Row: {
           company_id: string | null
@@ -2358,6 +2499,19 @@ export type Database = {
       role_name_to_member_quality: {
         Args: { _role_name: string }
         Returns: Database["public"]["Enums"]["member_quality"]
+      }
+      search_documents: {
+        Args: { _limit?: number; _query: string }
+        Returns: {
+          category: string
+          created_at: string
+          id: string
+          in_content: boolean
+          name: string
+          session_id: string
+          session_title: string
+          snippet: string
+        }[]
       }
       send_admin_broadcast: {
         Args: {

@@ -36,6 +36,13 @@
       "when": 1796551904535,
       "tag": "0004_harden_self_role_approvals_and_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798579345194,
+      "tag": "0005_governance_modules",
+      "breakpoints": true
     }
   ]
 }

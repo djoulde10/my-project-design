@@ -53,6 +53,13 @@ const ERROR_PATTERNS: ErrorPattern[] = [
   { test: /check.*violation/i, message: "Les données saisies ne respectent pas les règles de validation. Veuillez les corriger." },
 
   // ── Custom business rules (from triggers) ──
+  { test: /exercice \d{4} est clôturé/i, message: "Cet exercice est clôturé : ses séances, ordres du jour, procès-verbaux et résolutions ne peuvent plus être modifiés. Rouvrez l'exercice pour les corriger." },
+  { test: /procuration à lui-même/i, message: "Un membre ne peut pas se donner procuration à lui-même." },
+  { test: /mandataire doit figurer/i, message: "Le mandataire doit figurer parmi les participants de la séance." },
+  { test: /lui-même donné procuration/i, message: "Ce membre a lui-même donné procuration : il ne peut pas en recevoir." },
+  { test: /porte déjà une procuration : il ne peut pas donner/i, message: "Ce membre porte déjà une procuration : il ne peut pas donner la sienne." },
+  { test: /mandataire porte déjà une procuration/i, message: "Ce mandataire porte déjà une procuration pour cette séance. Chaque membre n'en porte qu'une." },
+  { test: /conflit d'intérêts qui vous concerne/i, message: "Vous ne pouvez pas clore, lever ni supprimer un conflit d'intérêts qui vous concerne. Un autre responsable doit s'en charger." },
   { test: /modifier votre propre rôle/i, message: "Vous ne pouvez pas modifier votre propre rôle. Demandez à un autre gestionnaire des utilisateurs." },
   { test: /propre demande d'approbation/i, message: "Vous ne pouvez pas traiter votre propre demande. Un autre validateur doit s'en charger." },
   { test: /droit de gérer les membres est requis/i, message: "Une clé d'accès donne accès aux coordonnées des membres : il faut le droit de gérer les membres pour en créer une." },
@@ -183,6 +190,10 @@ export const SUCCESS_MESSAGES = {
   api_key_created: "La clé API a été créée avec succès.",
   api_key_revoked: "La clé API a été révoquée.",
 
+
+  // Fiscal year
+  fiscal_year_closed: "L'exercice a été clôturé. Ses séances, procès-verbaux et résolutions sont désormais verrouillés.",
+  fiscal_year_reopened: "L'exercice a été rouvert.",
 
   // Generic
   saved: "Les modifications ont été enregistrées.",

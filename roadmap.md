@@ -49,3 +49,14 @@
 - [x] Fichiers longs lus directement depuis le stockage (plus de renvoi du fichier).
 - [x] Écoute en direct : langue de la réunion fixée et volume du micro ajusté automatiquement.
 - [ ] Essai sur un vrai enregistrement de plusieurs heures — attend un fichier du propriétaire.
+
+# Huit modules de gouvernance
+
+- [ ] Ordre du jour interactif relié aux sessions et au menu.
+- [ ] Procurations : règles et décompte des voix.
+- [ ] Recherche dans le contenu des documents.
+- [ ] Classeur de séance (un seul PDF).
+- [ ] Rappels automatiques par e-mail (3 jours avant et la veille).
+- [ ] Mode sombre.
+- [ ] Clôture d'exercice et registre annuel.
+- [ ] Registre des conflits d'intérêts.
