@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX session_attendees_one_proxy_per_holder_idx ON public.session_attendees (session_id, proxy_member_id) WHERE proxy_member_id IS NOT NULL;

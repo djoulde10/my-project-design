@@ -36,8 +36,9 @@
 - [x] Rechargement d'une page Super Admin : ne renvoie plus au tableau de bord.
 - [x] Fenêtres de saisie : tiennent dans l'écran et défilent, sur ordinateur portable et téléphone.
 - [x] Fiche d'un membre, page introuvable et tableau « Suivi des résolutions » (plus de défilement latéral sur ordinateur).
-- [ ] Mode sombre — aucun bouton ne permet de l'activer aujourd'hui ; à ajouter si le propriétaire le souhaite.
-- [ ] Écrans Ordre du jour, Validations, Conflits d'intérêts et Permissions — présents dans le code mais reliés à aucun menu ; attend la décision du propriétaire (les relier ou les retirer).
+- [x] Mode sombre — bouton dans la barre du haut, surfaces sombres et couleur de marque conservée.
+- [x] Écrans Ordre du jour et Conflits d'intérêts reliés au menu.
+- [ ] Écrans Validations et Permissions — hors des modules choisis pour cette étape.
 
 # Transcription des réunions
 
@@ -52,11 +53,14 @@
 
 # Huit modules de gouvernance
 
-- [ ] Ordre du jour interactif relié aux sessions et au menu.
-- [ ] Procurations : règles et décompte des voix.
-- [ ] Recherche dans le contenu des documents.
-- [ ] Classeur de séance (un seul PDF).
-- [ ] Rappels automatiques par e-mail (3 jours avant et la veille).
-- [ ] Mode sombre.
-- [ ] Clôture d'exercice et registre annuel.
-- [ ] Registre des conflits d'intérêts.
+- [x] Ordre du jour interactif relié aux sessions et au menu.
+- [x] Procurations : règles et décompte des voix.
+- [x] Recherche dans le contenu des documents.
+- [x] Classeur de séance (un seul PDF).
+- [x] Rappels automatiques par e-mail (3 jours avant et la veille).
+- [x] Mode sombre.
+- [x] Clôture d'exercice et registre annuel.
+- [x] Registre des conflits d'intérêts.
+
+- [ ] Vérifier un envoi réel de rappel — attend une séance future avec des convocations envoyées.
+- [ ] Essai OCR sur un vrai document du propriétaire — aucun document dans la GED à cette étape.

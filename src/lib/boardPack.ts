@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/paginatedRows";
 import { supabase } from "@/integrations/supabase/client";
 import { appendImage, appendPdf, htmlToPlainText, numberPages, PageWriter, pdfBlob } from "@/lib/pdfPages";
 
@@ -21,17 +22,15 @@ const longDate = (value: string) =>
 export async function buildBoardPack(sessionId: string, organisation: string): Promise<BoardPackResult> {
   const [sessionRes, agendaRes, docsRes] = await Promise.all([
     supabase.from("sessions").select("title, session_date, location, numero_session, organs(name)").eq("id", sessionId).maybeSingle(),
-    supabase.from("agenda_items").select("id, title, description, nature, order_index, members(full_name)").eq("session_id", sessionId).order("order_index").order("id"),
-    supabase.from("documents").select("id, name, file_path, agenda_item_id, created_at").eq("session_id", sessionId).order("created_at").order("id"),
+    allRows((from, to) => supabase.from("agenda_items").select("id, title, description, nature, order_index, members(full_name)").eq("session_id", sessionId).order("order_index").order("id").range(from, to)),
+    allRows((from, to) => supabase.from("documents").select("id, name, file_path, agenda_item_id, created_at").eq("session_id", sessionId).order("created_at").order("id").range(from, to)),
   ]);
   if (sessionRes.error || !sessionRes.data) throw sessionRes.error ?? new Error("Session introuvable");
-  if (agendaRes.error) throw agendaRes.error;
-  if (docsRes.error) throw docsRes.error;
   const session = sessionRes.data as any;
-  const agenda = (agendaRes.data ?? []) as any[];
+  const agenda = agendaRes as any[];
   const position = new Map(agenda.map((item, index) => [item.id, index]));
   // Papers follow the agenda; papers attached to the session as a whole come last.
-  const documents = [...(docsRes.data ?? [])].sort((a, b) =>
+  const documents = [...docsRes].sort((a, b) =>
     (position.get(a.agenda_item_id ?? "") ?? agenda.length) - (position.get(b.agenda_item_id ?? "") ?? agenda.length));
 
   const writer = await PageWriter.create();

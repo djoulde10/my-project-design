@@ -43,6 +43,13 @@
       "when": 1798579345194,
       "tag": "0005_governance_modules",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798581028716,
+      "tag": "0006_proxy_single_holder",
+      "breakpoints": true
     }
   ]
 }

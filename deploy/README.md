@@ -155,3 +155,11 @@ que dans l'aperçu Lovable et reste inoffensif ailleurs.
 3. Question à l'assistant IA et génération d'un PV.
 4. Envoi d'une convocation et ouverture du lien reçu.
 5. Validation d'un PV dans une fenêtre, mise à jour visible dans une autre.
+
+## Modules de gouvernance : rappels et recherche
+
+- `send-session-reminders` s'exécute chaque matin à 07 h 12 UTC. Sur Lovable, la tâche gérée `session-reminders-daily` l'appelle automatiquement. Hors Lovable, programmez un appel POST quotidien à cette fonction avec `Authorization: Bearer <votre secret de planification>` ; définissez le même secret dans `LOVABLE_CRON_SECRET`. Ne fournissez jamais la clé service au planificateur.
+- Les rappels partent à J-3 et J-1, aux membres dont la convocation a été envoyée, uniquement pour les séances validées et publiées d'une organisation active. Le journal `session_reminders` évite les doublons ; un échec est conservé sans relance automatique. Une exécution traite au maximum 300 destinataires.
+- `index-document` lit PDF avec texte, DOCX, TXT, Markdown, CSV, HTML et scans/images. Les fichiers sont lus avec les droits de l'appelant ; le texte est accessible seulement aux lecteurs du document. La recherche est PostgreSQL plein texte en français. Limites : 20 Mo par fichier, OCR 8 Mo, texte 400 000 caractères. OCR utilise l'IA configurée (SDK sur Lovable, fournisseur propre hors Lovable). Le fournisseur propre doit accepter les PDF et images. Les images incorporées dans un DOCX ne passent pas par OCR.
+- Le dossier de séance assemble l'ordre du jour et les pièces PDF/PNG/JPEG ; les autres formats ou PDF protégés sont signalés dans une liste, non convertis automatiquement.
+- Clôture d'exercice : année civile UTC. La clôture verrouille les séances, ordres du jour, PV et résolutions de l'année, avec contrôle en base. Un validateur de PV ou administrateur peut la rouvrir, avec inscription au journal d'audit.

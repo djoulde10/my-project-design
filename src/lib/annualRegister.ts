@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/paginatedRows";
 import { supabase } from "@/integrations/supabase/client";
 import { buildMinuteFile } from "@/lib/minuteExport";
 import { appendPdf, htmlToPlainText, numberPages, PageWriter, pdfBlob } from "@/lib/pdfPages";
@@ -14,21 +15,18 @@ const PV_STATUS: Record<string, string> = { brouillon: "Brouillon", en_attente_v
 
 /** Sessions held in a calendar year with their minutes and resolutions, as the signed-in user may read them. */
 export async function fetchFiscalYearData(year: number): Promise<FiscalYearData> {
-  const { data: sessions, error } = await supabase
+  const sessions = await allRows((from, to) => supabase
     .from("sessions").select("id, title, session_date, status, numero_session, organs(name, type)")
     .gte("session_date", `${year}-01-01T00:00:00Z`).lt("session_date", `${year + 1}-01-01T00:00:00Z`)
-    .order("session_date").order("id");
-  if (error) throw error;
+    .order("session_date").order("id").range(from, to));
   const ids = (sessions ?? []).map((s) => s.id);
   if (ids.length === 0) return { sessions: [], minutes: [], decisions: [] };
   const [minutesRes, decisionsRes] = await Promise.all([
-    supabase.from("minutes").select("id, session_id, content, pv_status, validated_at, is_published").in("session_id", ids),
-    supabase.from("decisions").select("id, session_id, numero_decision, texte, statut, vote_pour, vote_contre, vote_abstention, date_effet, created_at")
-      .in("session_id", ids).order("created_at").order("id"),
+    allRows((from, to) => supabase.from("minutes").select("id, session_id, content, pv_status, validated_at, is_published").in("session_id", ids).order("id").range(from, to)),
+    allRows((from, to) => supabase.from("decisions").select("id, session_id, numero_decision, texte, statut, vote_pour, vote_contre, vote_abstention, date_effet, created_at")
+      .in("session_id", ids).order("created_at").order("id").range(from, to)),
   ]);
-  if (minutesRes.error) throw minutesRes.error;
-  if (decisionsRes.error) throw decisionsRes.error;
-  return { sessions: sessions ?? [], minutes: minutesRes.data ?? [], decisions: decisionsRes.data ?? [] };
+  return { sessions: sessions ?? [], minutes: minutesRes, decisions: decisionsRes };
 }
 
 /** Annual register: sessions of the year, numbered resolutions, then every validated set of minutes. */
