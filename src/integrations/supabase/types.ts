@@ -2446,6 +2446,10 @@ export type Database = {
         Args: { _decision_id: string }
         Returns: boolean
       }
+      can_see_unpublished: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       check_entity_permission: {
         Args: {
           _action: string
@@ -2522,6 +2526,10 @@ export type Database = {
           _title: string
         }
         Returns: Json
+      }
+      session_document_readable: {
+        Args: { _name: string; _owner_id: string }
+        Returns: boolean
       }
       session_open_to_caller: {
         Args: { _session_id: string }

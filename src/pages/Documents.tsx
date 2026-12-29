@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { indexDocument, searchDocuments, snippetParts } from "@/lib/documentIndex";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,20 +70,19 @@ export default function Documents() {
   const [permDocName, setPermDocName] = useState("");
   const [indexStatus, setIndexStatus] = useState<Record<string, { status: string; used_ocr: boolean }>>({});
   const [indexing, setIndexing] = useState<{ done: number; total: number } | null>(null);
-  const [params, setParams] = useSearchParams();
-  const contentQuery = params.get("contenu") ?? "";
-  const [contentInput, setContentInput] = useState(contentQuery);
+  // The searched words stay in memory: a page address is kept in browser history and server logs.
+  const incomingSearch = (useLocation().state as { contentSearch?: string } | null)?.contentSearch ?? "";
+  const [contentQuery, setContentQuery] = useState(incomingSearch);
+  const [contentInput, setContentInput] = useState(incomingSearch);
+  useEffect(() => {
+    if (incomingSearch) { setContentQuery(incomingSearch); setContentInput(incomingSearch); }
+  }, [incomingSearch]);
   const contentSearch = useQuery({
     queryKey: ["documents-content-search", contentQuery],
     queryFn: () => searchDocuments(contentQuery),
     enabled: contentQuery.trim().length >= 2,
   });
-  const runContentSearch = (value: string) =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      if (value.trim()) next.set("contenu", value.trim()); else next.delete("contenu");
-      return next;
-    }, { replace: true });
+  const runContentSearch = (value: string) => setContentQuery(value.trim());
 
   const fetchAll = async () => {
     setLoading(true);

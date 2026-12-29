@@ -13,3 +13,7 @@
 - Document search stores extracted text in `document_contents`, whose read policy requires access to the source document; only server code writes it, so indexing cannot grant access.
 - Proxy validity and fiscal-year locks live in database triggers, not UI conditions, so direct calls obey the same rules.
 - The daily reminder callback authenticates with the generated cron helper and claims a unique per-member/session/kind log row before sending, so concurrent executions do not duplicate an email.
+
+# Paid routes
+
+- Routes that spend on transcription or AI call `isActiveAccount` (`_shared/activeAccount.ts`) after the token check, because a token outlives a suspension.

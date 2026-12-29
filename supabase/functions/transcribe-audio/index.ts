@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { isTenantFilePath } from "../_shared/securityInputs.ts";
 import { buildKeyterms, buildSegments, formatTimecode, transcriptForMinutes } from "../_shared/transcript.ts";
+import { isActiveAccount } from "../_shared/activeAccount.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,6 +36,7 @@ serve(async (req) => {
     if (claimsError || !claimsData?.claims || claimsData.claims.role !== "authenticated" || !claimsData.claims.sub) {
       return json({ error: "Unauthorized" }, 401);
     }
+    if (!(await isActiveAccount(supabase))) return json({ error: "Compte ou organisation suspendu" }, 403);
 
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     if (!ELEVENLABS_API_KEY) throw new Error("ELEVENLABS_API_KEY is not configured");

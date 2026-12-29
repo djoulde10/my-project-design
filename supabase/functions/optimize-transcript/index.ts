@@ -3,6 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
+import { isActiveAccount } from "../_shared/activeAccount.ts";
 import { acceptCorrection, buildKeyterms, GOVERNANCE_TERMS, matchKnownMember } from "../_shared/transcript.ts";
 
 const json = (body: unknown, status = 200) =>
@@ -75,6 +76,7 @@ Deno.serve(async (req) => {
     });
     const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(authHeader.replace("Bearer ", ""));
     if (claimsError || !claimsData?.claims) return json({ error: "Unauthorized" }, 401);
+    if (!(await isActiveAccount(supabase))) return json({ error: "Compte ou organisation suspendu" }, 403);
 
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: "Requête invalide", details: parsed.error.flatten().fieldErrors }, 400);

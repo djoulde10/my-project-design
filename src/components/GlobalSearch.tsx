@@ -45,6 +45,8 @@ interface SearchResult {
   date?: string;
   category: SearchCategory;
   path: string;
+  /** Passed in memory to the destination page, never written in its address. */
+  state?: { contentSearch: string };
 }
 
 const categoryConfig: Record<
@@ -178,7 +180,8 @@ export default function GlobalSearch() {
                 subtitle: hit.snippet ? hit.snippet.replace(/\[\[|\]\]/g, "").slice(0, 90) : undefined,
                 date: hit.created_at,
                 category: "documents" as const,
-                path: `/documents?contenu=${encodeURIComponent(q)}`,
+                path: "/documents",
+                state: { contentSearch: q },
               }));
             return [...byName, ...byContent];
           })()
@@ -305,7 +308,7 @@ export default function GlobalSearch() {
   const handleSelect = (result: SearchResult) => {
     setOpen(false);
     setQuery("");
-    navigate(result.path);
+    navigate(result.path, { state: result.state });
   };
 
   const toggleCategory = (cat: SearchCategory) => {

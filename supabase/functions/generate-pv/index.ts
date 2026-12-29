@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import type {} from "../_shared/ai-gateway/models.d.ts";
 import { resolveAiTarget, upstreamStatus } from "../_shared/providers.ts";
+import { isActiveAccount } from "../_shared/activeAccount.ts";
 import { stripTimecodes } from "../_shared/transcript.ts";
 import { safeBrandName, safeHexColor, safeImageUrl } from "../_shared/securityInputs.ts";
 import { isTemplateHtml, missingTemplateSections, restoreTemplateImages, splitTemplateImages, templateOutline } from "../_shared/templateStructure.ts";
@@ -26,6 +27,10 @@ serve(async (req) => {
     const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
     if (claimsError || !claimsData?.claims) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    if (!(await isActiveAccount(supabase))) {
+      return new Response(JSON.stringify({ error: "Compte ou organisation suspendu" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const { transcription, meetingTitle, meetingDate, templateContent: sentTemplate, templateId, mode, sessionId } = await req.json();
