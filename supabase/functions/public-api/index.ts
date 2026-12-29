@@ -521,7 +521,7 @@ serve(async (req) => {
       // ---------- ROOT / DOCS ----------
       default:
         return addRL(success({
-          api: "GovBoard Public API",
+          api: "GrigraBoard Public API",
           version: "v1",
           documentation: "Consultez /api-docs dans l'application pour la documentation complète.",
           endpoints: {

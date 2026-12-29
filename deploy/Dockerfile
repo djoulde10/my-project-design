@@ -4,7 +4,7 @@
 #     --build-arg VITE_SUPABASE_URL=... \
 #     --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=... \
 #     --build-arg VITE_SUPABASE_PROJECT_ID=... \
-#     -t govboard-web .
+#     -t grigraboard-web .
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

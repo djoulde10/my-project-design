@@ -155,7 +155,7 @@ Deno.serve(async (req) => {
       const isReminder = only_unread && conv.email_status === "sent";
       const safeTitle = escHtml(sess.title);
       const safeOrgan = escHtml(sess.organs?.name || "—");
-      const safeCompany = escHtml(sess.companies?.nom || "GovBoard");
+      const safeCompany = escHtml(sess.companies?.nom || "GrigraBoard");
       const safeLocation = escHtml(sess.location);
       // Only a link to a known videoconference service is e-mailed; any other stays behind sign-in.
       const trustedMeeting = trustedMeetingUrl(sess.meeting_link, (Deno.env.get("MEETING_LINK_HOSTS") ?? "").split(","));

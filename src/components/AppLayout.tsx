@@ -90,7 +90,7 @@ function SidebarContent({ user, signOut, location, navigateTo, onNavigate, isSup
   permissions: string[];
   isDirectionMember?: boolean;
 }) {
-  const name = branding?.displayName || "GovBoard";
+  const name = branding?.displayName || "GrigraBoard";
   const logoUrl = branding?.logoUrl;
   const primaryColor = branding?.primaryColor;
 

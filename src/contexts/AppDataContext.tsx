@@ -24,7 +24,7 @@ export interface UserColorPreferences {
 }
 
 const DEFAULT_BRANDING: CompanyBranding = {
-  nom: "GovBoard",
+  nom: "GrigraBoard",
   platform_name: null,
   logo_url: null,
   couleur_principale: "#1e40af",
@@ -169,7 +169,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     companyId,
     isSuperAdmin,
     branding,
-    displayName: branding.platform_name || branding.nom || "GovBoard",
+    displayName: branding.platform_name || branding.nom || "GrigraBoard",
     prefs,
     quality,
     refreshAppData: () => setVersion((v) => v + 1),

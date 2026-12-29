@@ -1,4 +1,4 @@
-# Héberger GovBoard sans Lovable
+# Héberger GrigraBoard sans Lovable
 
 Ce dossier contient tout ce qu'il faut pour faire tourner la plateforme sur
 votre propre infrastructure. Le code de l'application n'a plus besoin d'être
@@ -78,8 +78,8 @@ docker build -f deploy/Dockerfile \
   --build-arg VITE_SUPABASE_URL=https://api.votre-domaine.com \
   --build-arg VITE_SUPABASE_PUBLISHABLE_KEY=<cle_publique> \
   --build-arg VITE_SUPABASE_PROJECT_ID=<reference> \
-  -t govboard-web .
-docker run -d -p 80:80 govboard-web
+  -t grigraboard-web .
+docker run -d -p 80:80 grigraboard-web
 ```
 
 Sans Docker : renseigner les trois variables `VITE_…` dans `.env`, lancer

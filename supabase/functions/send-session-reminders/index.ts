@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 20px;"><tr><td align="center">
 <table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;">
 <tr><td style="background:#1e3a5f;padding:24px 32px;">
-<h1 style="color:#f5c542;margin:0;font-size:20px;">${esc(session.companies?.nom || "GovBoard")}</h1>
+<h1 style="color:#f5c542;margin:0;font-size:20px;">${esc(session.companies?.nom || "GrigraBoard")}</h1>
 <p style="color:rgba(255,255,255,.7);margin:4px 0 0;font-size:12px;">Rappel de séance</p></td></tr>
 <tr><td style="padding:32px;">
 <p style="color:#c2410c;font-weight:600;margin:0 0 12px;">La séance a lieu ${esc(reminderLabel(kind))}.</p>

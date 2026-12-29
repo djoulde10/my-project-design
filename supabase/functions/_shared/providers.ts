@@ -9,7 +9,7 @@ const LOVABLE_RESEND_URL = "https://connector-gateway.lovable.dev/resend/emails"
 const DEFAULT_OWN_AI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
 const DIRECT_RESEND_URL = "https://api.resend.com/emails";
 const DEFAULT_APP_URL = "https://grigraboard.lovable.app";
-const DEFAULT_EMAIL_FROM = "GovBoard <onboarding@resend.dev>";
+const DEFAULT_EMAIL_FROM = "GrigraBoard <onboarding@resend.dev>";
 
 const clean = (value: string | undefined) => {
   const trimmed = (value ?? "").trim();

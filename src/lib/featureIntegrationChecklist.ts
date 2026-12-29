@@ -4,7 +4,7 @@
  * ═══════════════════════════════════════════════════════════════
  *
  * Ce fichier documente les étapes OBLIGATOIRES à suivre lors de
- * l'ajout de toute nouvelle fonctionnalité dans GovBoard.
+ * l'ajout de toute nouvelle fonctionnalité dans GrigraBoard.
  *
  * ┌────────────────────────────────────────────────────────────┐
  * │ 1. BASE DE DONNÉES                                         │

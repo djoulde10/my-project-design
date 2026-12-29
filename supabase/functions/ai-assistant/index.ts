@@ -116,7 +116,7 @@ serve(async (req) => {
     const knownPage = matchKnownPage(current_page, Object.keys(PAGE_CONTEXTS));
     const pageContext = knownPage ? `CONTEXTE DE PAGE:\n${PAGE_CONTEXTS[knownPage]}` : '';
 
-    const systemPrompt = `Tu es un assistant intelligent intégré dans GovBoard, une plateforme SaaS de gestion de réunions, de procès-verbaux et de gouvernance d'entreprise.
+    const systemPrompt = `Tu es un assistant intelligent intégré dans GrigraBoard, une plateforme SaaS de gestion de réunions, de procès-verbaux et de gouvernance d'entreprise.
 
 Ton rôle est d'aider les utilisateurs à comprendre, utiliser et optimiser la plateforme en fonction de leur rôle et de leur contexte.
 

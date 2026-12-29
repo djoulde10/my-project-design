@@ -1,4 +1,4 @@
-# GovBoard
+# GrigraBoard
 
 Plateforme de gestion de la gouvernance : sessions, ordres du jour,
 procès-verbaux, résolutions, actions et documents des organes de gouvernance.

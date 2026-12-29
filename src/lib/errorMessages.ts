@@ -97,7 +97,7 @@ const DEFAULT_MESSAGE = "Une erreur inattendue s'est produite. Merci de réessay
  */
 export function translateError(error: unknown): string {
   // Always log the raw error for admin debugging
-  console.error("[GovBoard Error]", error);
+  console.error("[GrigraBoard Error]", error);
 
   const msg = extractMessage(error);
 

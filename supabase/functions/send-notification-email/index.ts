@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td>
-                    <h1 style="color:#f5c542;margin:0;font-size:20px;font-weight:700;">GovBoard</h1>
+                    <h1 style="color:#f5c542;margin:0;font-size:20px;font-weight:700;">GrigraBoard</h1>
                     <p style="color:rgba(255,255,255,0.7);margin:4px 0 0;font-size:12px;">Plateforme de Gouvernance</p>
                   </td>
                 </tr>
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
                 <tr>
                   <td style="background-color:#1e3a5f;border-radius:8px;padding:12px 24px;">
                     <a href="${link}" style="color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;">
-                      Voir dans GovBoard →
+                      Voir dans GrigraBoard →
                     </a>
                   </td>
                 </tr>
@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
           <tr>
             <td style="background-color:#f8fafc;padding:20px 32px;border-top:1px solid #e2e8f0;">
               <p style="color:#94a3b8;margin:0;font-size:11px;text-align:center;">
-                Cet email a été envoyé automatiquement par GovBoard. Ne répondez pas à cet email.
+                Cet email a été envoyé automatiquement par GrigraBoard. Ne répondez pas à cet email.
               </p>
             </td>
           </tr>

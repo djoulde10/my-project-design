@@ -445,7 +445,7 @@ export default function OrganizationSettings() {
             <Input
               value={platformName}
               onChange={(e) => setPlatformName(e.target.value)}
-              placeholder={settings?.nom ?? "GovBoard"}
+              placeholder={settings?.nom ?? "GrigraBoard"}
               maxLength={60}
             />
             <p className="text-xs text-muted-foreground">
@@ -608,7 +608,7 @@ export default function OrganizationSettings() {
                     </div>
                   )}
                   <span className="text-xs font-semibold text-white/90 truncate">
-                    {platformName || settings?.nom || "GovBoard"}
+                    {platformName || settings?.nom || "GrigraBoard"}
                   </span>
                 </div>
                 {["Tableau de bord", "Sessions", "Procès-verbaux", "Documents"].map((item, i) => (
@@ -670,7 +670,7 @@ export default function OrganizationSettings() {
                   )}
                   <div>
                     <p className="font-bold text-sm" style={{ color: primaryColor }}>
-                      {platformName || settings?.nom || "GovBoard"}
+                      {platformName || settings?.nom || "GrigraBoard"}
                     </p>
                     <p className="text-[10px] text-muted-foreground">Procès-verbal de réunion</p>
                   </div>

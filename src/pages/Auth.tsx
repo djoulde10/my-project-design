@@ -84,7 +84,7 @@ export default function Auth() {
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-foreground/10 ring-1 ring-primary-foreground/20">
             <Shield className="h-5 w-5" />
           </div>
-          <span className="text-lg font-semibold tracking-tight font-['Space_Grotesk']">GovBoard</span>
+          <span className="text-lg font-semibold tracking-tight font-['Space_Grotesk']">GrigraBoard</span>
         </div>
 
         <div className="max-w-lg">
@@ -121,7 +121,7 @@ export default function Auth() {
               <Shield className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-lg font-semibold tracking-tight font-['Space_Grotesk'] leading-none">GovBoard</p>
+              <p className="text-lg font-semibold tracking-tight font-['Space_Grotesk'] leading-none">GrigraBoard</p>
               <p className="mt-1 text-xs text-muted-foreground">Plateforme de gouvernance d'entreprise</p>
             </div>
           </div>
@@ -212,7 +212,7 @@ export default function Auth() {
           )}
 
           <p className="mt-12 text-center text-[11px] text-muted-foreground">
-            © {new Date().getFullYear()} GovBoard — Tous droits réservés
+            © {new Date().getFullYear()} GrigraBoard — Tous droits réservés
           </p>
         </div>
       </main>
